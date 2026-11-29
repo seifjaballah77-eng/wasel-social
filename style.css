@@ -1804,3 +1804,6 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
   #chatLog .message-item>.message-actions{opacity:1;visibility:visible;pointer-events:auto}
   #chatLog .message-item>.message-actions{justify-content:flex-start}
 }
+
+#chatLog .message-item>.message-actions .message-actions-toggle{opacity:1;visibility:visible;pointer-events:auto}
+#chatLog .message-item>.message-actions[hidden]{display:none!important}
