@@ -1672,7 +1672,7 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 
 /* Layout hardening: keep day labels centered and stop RTL controls from squeezing them. */
 #chatLog{min-width:0;overflow-x:hidden;}
-#chatLog .day-divider{box-sizing:border-box;display:flex;flex:0 0 100%;width:100%;min-width:0;max-width:100%;white-space:nowrap;overflow:visible;isolation:isolate;padding-inline:clamp(4px,2vw,18px);}
+#chatLog .day-divider{box-sizing:border-box;display:flex;flex:0 0 auto;align-self:stretch;width:100%;min-width:0;max-width:100%;white-space:nowrap;overflow:visible;isolation:isolate;padding-inline:clamp(4px,2vw,18px);}
 #chatLog .day-divider::before,#chatLog .day-divider::after{flex:1 1 0;min-width:12px;max-width:none;}
 #chatLog .bubble{min-width:0;max-width:min(88%,680px);overflow-wrap:anywhere;}
 #chatLog .bubble .formatted-message{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;}
@@ -1680,3 +1680,6 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 .person-time,.personstatus{direction:ltr;unicode-bidi:isolate;}
 .person-preview-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #callStatus:empty{display:none;}
+
+#chatLog .bubble{color:var(--text-primary,#e9edef);}
+#chatLog .bubble .unavailable-message{color:inherit;opacity:.82;font-size:13px;}
