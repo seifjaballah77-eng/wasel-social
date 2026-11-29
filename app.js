@@ -84,7 +84,7 @@ async function storeRingtoneClip(blob,meta){const db=await ringtoneDb();return n
 async function getRingtoneClip(){const db=await ringtoneDb();return new Promise((resolve,reject)=>{const tx=db.transaction("clips","readonly"),req=tx.objectStore("clips").get("custom");req.onsuccess=()=>{db.close();resolve(req.result||null);};req.onerror=()=>{db.close();reject(req.error||new Error("تعذر قراءة النغمة المحفوظة."));};});}
 function ringtoneSegment(){const start=Math.max(0,Number($("ringtoneStart")?.value)||0),end=Math.max(0,Number($("ringtoneEnd")?.value)||0);return {start,end};}
 function stopRingtone(){
- clearInterval(incomingToneTimer);clearTimeout(incomingRingTimer);incomingToneTimer=null;incomingRingTimer=null;
+ clearInterval(incomingToneTimer);clearTimeout(incomingRingTimer);clearTimeout(ringtonePreviewTimer);ringtonePreviewTimer=null;incomingToneTimer=null;incomingRingTimer=null;
  if(incomingRingtoneAudio){incomingRingtoneAudio.pause();incomingRingtoneAudio.removeAttribute("src");incomingRingtoneAudio.load();incomingRingtoneAudio=null;}
  if(ringAudioContext){try{ringAudioContext.close();}catch(e){}ringAudioContext=null;}
  if(ringtoneObjectUrl){URL.revokeObjectURL(ringtoneObjectUrl);ringtoneObjectUrl=null;}
@@ -105,7 +105,7 @@ async function startRingtone(){
  stopRingtone();
  const preset=localStorage.getItem(RINGTONE_KEY)||"classic";
  if(preset==="custom"){
-  try{const clip=await getRingtoneClip();if(!clip?.blob)throw new Error("لم يتم حفظ مقطع مخصص بعد.");ringtoneObjectUrl=URL.createObjectURL(clip.blob);const audio=new Audio(ringtoneObjectUrl);incomingRingtoneAudio=audio;audio.preload="auto";audio.currentTime=clip.start||0;const finish=()=>{if(incomingRingtoneAudio!==audio)return;audio.currentTime=clip.start||0;audio.play().catch(()=>{});};audio.addEventListener("timeupdate",()=>{if(audio.currentTime>=(clip.end||clip.duration))finish();});audio.addEventListener("ended",finish);await audio.play();return;}catch(e){console.warn("Custom ringtone unavailable",e);localStorage.setItem(RINGTONE_KEY,"classic");}
+  try{const clip=await getRingtoneClip();if(!clip?.blob)throw new Error("لم يتم حفظ مقطع مخصص بعد.");ringtoneObjectUrl=URL.createObjectURL(clip.blob);const audio=new Audio();audio.src=ringtoneObjectUrl;incomingRingtoneAudio=audio;audio.preload="auto";if(audio.readyState<1)await new Promise(resolve=>audio.addEventListener("loadedmetadata",resolve,{once:true}));audio.currentTime=clip.start||0;const finish=()=>{if(incomingRingtoneAudio!==audio)return;audio.currentTime=clip.start||0;audio.play().catch(()=>{});};audio.addEventListener("timeupdate",()=>{if(audio.currentTime>=(clip.end||clip.duration))finish();});audio.addEventListener("ended",finish);await audio.play();return;}catch(e){console.warn("Custom ringtone unavailable",e);localStorage.setItem(RINGTONE_KEY,"classic");}
  }
  try{ringAudioContext=new (window.AudioContext||window.webkitAudioContext)();await ringAudioContext.resume();playPresetRingtone(preset);}catch(e){console.warn("Ringtone unavailable",e);}
 }
