@@ -1807,3 +1807,21 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 
 #chatLog .message-item>.message-actions .message-actions-toggle{opacity:1;visibility:visible;pointer-events:auto}
 #chatLog .message-item>.message-actions[hidden]{display:none!important}
+
+/* Custom ringtone picker and local audio clip editor */
+.ringtone-settings{display:grid;gap:10px;margin:18px 0;padding:16px;border:1px solid var(--line,rgba(128,150,170,.22));border-radius:17px;background:var(--panel-soft,rgba(128,150,170,.06))}
+.ringtone-settings h3,.ringtone-settings p{margin:0}
+.ringtone-settings h3{font-size:1.05rem}
+.ringtone-settings>p{color:var(--muted,#82909d);font-size:.86rem;line-height:1.6}
+.ringtone-settings>label:not(.ringtone-upload){font-size:.88rem;font-weight:600}
+.ringtone-settings select,.ringtone-settings input[type=number]{width:100%;min-width:0;padding:10px;border:1px solid var(--line,rgba(128,150,170,.25));border-radius:11px;background:var(--panel,#fff);color:inherit;font:inherit}
+.ringtone-upload{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px dashed var(--accent,#5489ff);border-radius:12px;cursor:pointer;text-align:center}
+.ringtone-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ringtone-file-name,.ringtone-settings small{font-size:.8rem;color:var(--muted,#82909d);overflow-wrap:anywhere}
+.ringtone-trim-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ringtone-trim-grid label{display:grid;gap:6px;font-size:.82rem}
+.ringtone-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ringtone-actions button{flex:1 1 130px;min-height:40px}
+.ringtone-status{min-height:1.2em;font-size:.84rem;color:var(--accent,#5489ff)}
+.ringtone-status.error{color:#d65b65}
+@media(max-width:480px){.ringtone-trim-grid{grid-template-columns:1fr 1fr}.ringtone-actions button{flex-basis:100%}}
