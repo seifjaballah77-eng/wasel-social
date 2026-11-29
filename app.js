@@ -37,6 +37,7 @@ function contactRestrictionNotice(){status("تم حظر التواصل بين ه
 function currentPhoto(){return localStorage.getItem(PHOTO_KEY)||"";}
 function initials(name){return (name||"").trim().charAt(0)||"؟";}
 function timeLabel(value){const time=new Date(value).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});return "\u2066"+time+"\u2069";}
+function lastSeenLabel(value){const date=new Date(value);if(!Number.isFinite(date.getTime()))return "وقت غير معروف";const seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));if(seconds<60)return "منذ لحظات";if(seconds<3600){const n=Math.floor(seconds/60);return "منذ "+n+" "+(n===1?"دقيقة":"دقيقة");}if(seconds<86400){const n=Math.floor(seconds/3600);return "منذ "+n+" "+(n===1?"ساعة":"ساعات");}if(seconds<30*86400){const n=Math.floor(seconds/86400);return "منذ "+n+" "+(n===1?"يوم":"أيام");}return "بتاريخ "+date.toLocaleDateString("ar-TN",{day:"numeric",month:"long",year:"numeric"});}
 function messagePreviewText(message){if(!message)return "رسالة";if(message.deleted_at)return "تم حذف الرسالة";const body=String(message.body||"");if(body.startsWith(CALL_LOG_PREFIX)){const bits=body.split("|");const kind=bits[1]==="video"?"فيديو":"صوتية";const outcome=bits[2]==="completed"?"مكتملة":bits[2]==="missed"?"فائتة":bits[2]==="declined"?"مرفوضة":"غير مكتملة";return "مكالمة "+kind+" · "+outcome;}if(message.audio_data)return "رسالة صوتية";if(message.image_data)return body||"صورة";return body.trim()||"رسالة";}
 function escapeText(v){return String(v??"");}
 function setConnectionState(state){
@@ -349,7 +350,7 @@ function renderPeople(){
   if(last){previewText.textContent=messagePreviewText(last);if(last.sender_id===myId){const ticks=document.createElement("span");ticks.className="person-ticks";ticks.textContent=last.read_at?"✓✓":last.delivered_at?"✓✓":"✓";ticks.title=last.read_at?"تمت القراءة":last.delivered_at?"تم التسليم":"تم الإرسال";preview.appendChild(ticks);}}
   else previewText.textContent=p.user_id===myId?"ملاحظاتي":"ابدأ محادثة جديدة";
   preview.appendChild(previewText);meta.append(top,preview);
-  const small=document.createElement("small");small.className="personstatus";const dot=document.createElement("i");dot.className="dot "+(online?"online":"offline");dot.setAttribute("aria-label",online?"متصل":"غير متصل");dot.title=online?"متصل الآن":"غير متصل";const label=document.createElement("span");label.className=online?"online":"offline";label.textContent=p.user_id!==myId&&p.is_typing&&p.typing_to===myId?"يكتب الآن…":online?"متصل الآن":"غير متصل · آخر ظهور: "+timeLabel(p.last_seen);small.append(dot,label);meta.append(small);b.append(av,meta);
+  const small=document.createElement("small");small.className="personstatus";const dot=document.createElement("i");dot.className="dot "+(online?"online":"offline");dot.setAttribute("aria-label",online?"متصل":"غير متصل");dot.title=online?"متصل الآن":"غير متصل";const label=document.createElement("span");label.className=online?"online":"offline";label.textContent=p.user_id!==myId&&p.is_typing&&p.typing_to===myId?"يكتب الآن…":online?"متصل الآن":"غير متصل · آخر ظهور: "+lastSeenLabel(p.last_seen);small.append(dot,label);meta.append(small);b.append(av,meta);
   if(unreadCounts[p.user_id]){const badge=document.createElement("span");badge.className="unread-badge";badge.textContent=unreadCounts[p.user_id]>99?"99+":String(unreadCounts[p.user_id]);b.appendChild(badge);}
   b.addEventListener("click",()=>selectPerson(p.user_id));const star=document.createElement("button");star.type="button";star.className="favorite-star"+(favorites.includes(p.user_id)?" is-favorite":"");star.innerHTML=uiIcon("star");star.title=favorites.includes(p.user_id)?"إزالة من المفضّلين":"إضافة إلى المفضّلين";star.setAttribute("aria-label",star.title);star.addEventListener("click",e=>{e.stopPropagation();const list=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]");const next=list.includes(p.user_id)?list.filter(x=>x!==p.user_id):[...list,p.user_id];localStorage.setItem(FAVORITES_KEY,JSON.stringify(next));renderPeople();});b.appendChild(star);root.appendChild(b);
  }
@@ -360,7 +361,7 @@ function updateChatSubtitle(){
  if(!selectedId||!p){subtitle.textContent="رسائل وصور محفوظة على هذا الجهاز";subtitle.classList.remove("typing-now");return;}
  const typing=selectedId!==myId&&Boolean(p.is_typing)&&p.typing_to===myId;
  if(typing){subtitle.replaceChildren(document.createTextNode("يكتب الآن"));const dots=document.createElement("span");dots.className="typing-dots";for(let i=0;i<3;i++){const dot=document.createElement("i");dots.appendChild(dot);}subtitle.append(" ",dots);}
- else subtitle.textContent=Date.now()-new Date(p.last_seen).getTime()<90000?"متصل الآن":"آخر ظهور: "+timeLabel(p.last_seen);
+ else subtitle.textContent=Date.now()-new Date(p.last_seen).getTime()<90000?"متصل الآن":"آخر ظهور: "+lastSeenLabel(p.last_seen);
  subtitle.classList.toggle("typing-now",typing);
 }
 async function selectPerson(id){
@@ -513,7 +514,7 @@ function openContactProfile(personId=selectedId){
  const root=$("contactProfile");root.replaceChildren();const avatar=document.createElement("div");avatar.className="avatar profile-avatar";
  if(p.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";avatar.appendChild(img);}else avatar.textContent=initials(p.display_name);
  const name=document.createElement("h2");name.textContent=p.user_id===SEIF_ARABIC_ID?"سيف":p.display_name||"جهة اتصال";if(p.user_id===SEIF_ARABIC_ID){name.classList.add("seif-owner-name");addSeifCrown(name);}
- const online=Date.now()-new Date(p.last_seen).getTime()<90000;const state=document.createElement("p");state.textContent=online?"متصل الآن":"آخر ظهور: "+timeLabel(p.last_seen);
+ const online=Date.now()-new Date(p.last_seen).getTime()<90000;const state=document.createElement("p");state.textContent=online?"متصل الآن":"آخر ظهور: "+lastSeenLabel(p.last_seen);
  const share=document.createElement("button");share.type="button";share.className="primary-button share-link-button";share.textContent="مشاركة رابط الملف الشخصي";
  share.addEventListener("click",()=>shareAppLink("user",p.user_id,"افتح ملفي على Seif Messages"));
  const chatShare=document.createElement("button");chatShare.type="button";chatShare.className="secondary-button share-link-button";chatShare.textContent="مشاركة رابط المحادثة";
