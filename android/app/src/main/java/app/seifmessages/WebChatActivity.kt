@@ -76,7 +76,7 @@ class WebChatActivity : ComponentActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
         routeButton = Button(this).apply {
-            text = "استخدام Bluetooth"
+            text = "سماعة Bluetooth"
             textSize = 12f
             isAllCaps = false
             setOnClickListener { requestBluetoothRoute() }
@@ -128,7 +128,7 @@ class WebChatActivity : ComponentActivity() {
                 }
                 bluetoothRouteActive = true
                 routeButton.text = "العودة إلى صوت الهاتف"
-                Toast.makeText(this, "تم اختيار صوت Bluetooth للمكالمة.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "تم توجيه صوت المكالمة إلى سماعة Bluetooth المتصلة. هذا لا يربط هاتفين.", Toast.LENGTH_LONG).show()
             } else {
                 if (Build.VERSION.SDK_INT >= 31) {
                     val speaker = audioManager.availableCommunicationDevices.firstOrNull {
@@ -145,7 +145,7 @@ class WebChatActivity : ComponentActivity() {
                     }
                 }
                 bluetoothRouteActive = false
-                routeButton.text = "استخدام Bluetooth"
+                routeButton.text = "سماعة Bluetooth"
                 Toast.makeText(this, "عاد صوت المكالمة إلى الهاتف.", Toast.LENGTH_SHORT).show()
             }
         } catch (e: SecurityException) {
