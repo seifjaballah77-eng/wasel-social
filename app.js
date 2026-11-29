@@ -73,14 +73,42 @@ async function api(path,options={}){
  const raw=await response.text();return raw?JSON.parse(raw):[];
 }
 
-let activeCallApi=null,callScriptPromise=null,activeCallInfo=null,callClockTimer=null,callSignalTimer=null,incomingRingTimer=null,incomingToneTimer=null,handledCallOffers=new Set(),incomingCallOffer=null,ringAudioContext=null;
+let activeCallApi=null,callScriptPromise=null,activeCallInfo=null,callClockTimer=null,callSignalTimer=null,incomingRingTimer=null,incomingToneTimer=null,handledCallOffers=new Set(),incomingCallOffer=null,ringAudioContext=null,incomingRingtoneAudio=null,ringtonePreviewAudio=null,ringtoneObjectUrl=null;
+const RINGTONE_KEY="seif-chat-ringtone-v1",RINGTONE_DB="seif-ringtone-store-v1";
 const CALL_LOG_PREFIX="[[SEIF_CALL_LOG]]";
 const CALL_OFFER_PREFIX="[[SEIF_CALL_OFFER]]";
-function startRingtone(){
- stopRingtone();
- try{ringAudioContext=ringAudioContext||new (window.AudioContext||window.webkitAudioContext)();ringAudioContext.resume?.();const beep=()=>{if(!ringAudioContext||ringAudioContext.state!=="running")return;const osc=ringAudioContext.createOscillator(),gain=ringAudioContext.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.value=.045;osc.connect(gain);gain.connect(ringAudioContext.destination);osc.start();osc.stop(ringAudioContext.currentTime+.22);};beep();incomingToneTimer=setInterval(()=>{beep();setTimeout(beep,350);},1250);}catch(e){console.warn("Ringtone unavailable",e);}
+function ringtoneDb(){
+ return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("التخزين المحلي غير متاح في هذا المتصفح."));return;}const req=indexedDB.open(RINGTONE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("clips"))req.result.createObjectStore("clips");};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("تعذر فتح التخزين المحلي."));});
 }
-function stopRingtone(){clearInterval(incomingToneTimer);incomingToneTimer=null;}
+async function storeRingtoneClip(blob,meta){const db=await ringtoneDb();return new Promise((resolve,reject)=>{const tx=db.transaction("clips","readwrite");tx.objectStore("clips").put({blob,name:meta.name,duration:meta.duration,start:meta.start,end:meta.end},"custom");tx.oncomplete=()=>{db.close();resolve(true);};tx.onerror=()=>{db.close();reject(tx.error||new Error("تعذر حفظ المقطع."));};});}
+async function getRingtoneClip(){const db=await ringtoneDb();return new Promise((resolve,reject)=>{const tx=db.transaction("clips","readonly"),req=tx.objectStore("clips").get("custom");req.onsuccess=()=>{db.close();resolve(req.result||null);};req.onerror=()=>{db.close();reject(req.error||new Error("تعذر قراءة النغمة المحفوظة."));};});}
+function ringtoneSegment(){const start=Math.max(0,Number($("ringtoneStart")?.value)||0),end=Math.max(start+.1,Number($("ringtoneEnd")?.value)||start+10);return {start,end};}
+function stopRingtone(){
+ clearInterval(incomingToneTimer);clearTimeout(incomingRingTimer);incomingToneTimer=null;incomingRingTimer=null;
+ if(incomingRingtoneAudio){incomingRingtoneAudio.pause();incomingRingtoneAudio.removeAttribute("src");incomingRingtoneAudio.load();incomingRingtoneAudio=null;}
+ if(ringAudioContext){try{ringAudioContext.close();}catch(e){}ringAudioContext=null;}
+ if(ringtoneObjectUrl){URL.revokeObjectURL(ringtoneObjectUrl);ringtoneObjectUrl=null;}
+}
+function playPresetRingtone(preset){
+ const patterns={
+  classic:[[880,.2],[0,.12],[880,.2],[0,.65],[880,.2],[0,.12],[880,.2],[0,.9]],
+  digital:[[660,.1],[880,.1],[1100,.18],[0,.45],[1100,.1],[880,.1],[660,.18],[0,.75]],
+  gentle:[[523,.28],[659,.28],[784,.42],[0,1.05]],
+  pulse:[[740,.12],[0,.12],[740,.12],[0,.12],[740,.12],[0,.7]],
+  melody:[[659,.2],[784,.2],[988,.3],[784,.2],[659,.35],[0,.8]]
+ };
+ const pattern=patterns[preset]||patterns.classic;let index=0;
+ const tick=()=>{if(!ringAudioContext||ringAudioContext.state!=="running")return;const [frequency,duration]=pattern[index++%pattern.length];if(frequency){const osc=ringAudioContext.createOscillator(),gain=ringAudioContext.createGain();osc.type=preset==="digital"?"square":"sine";osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,ringAudioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.055,ringAudioContext.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,ringAudioContext.currentTime+duration);osc.connect(gain);gain.connect(ringAudioContext.destination);osc.start();osc.stop(ringAudioContext.currentTime+duration+.02);}incomingToneTimer=setTimeout(tick,duration*1000);};
+ tick();
+}
+async function startRingtone(){
+ stopRingtone();
+ const preset=localStorage.getItem(RINGTONE_KEY)||"classic";
+ if(preset==="custom"){
+  try{const clip=await getRingtoneClip();if(!clip?.blob)throw new Error("لم يتم حفظ مقطع مخصص بعد.");ringtoneObjectUrl=URL.createObjectURL(clip.blob);const audio=new Audio(ringtoneObjectUrl);incomingRingtoneAudio=audio;audio.preload="auto";audio.currentTime=clip.start||0;const finish=()=>{if(incomingRingtoneAudio!==audio)return;audio.currentTime=clip.start||0;audio.play().catch(()=>{});};audio.addEventListener("timeupdate",()=>{if(audio.currentTime>=(clip.end||clip.duration))finish();});audio.addEventListener("ended",finish);await audio.play();return;}catch(e){console.warn("Custom ringtone unavailable",e);localStorage.setItem(RINGTONE_KEY,"classic");}
+ }
+ try{ringAudioContext=new (window.AudioContext||window.webkitAudioContext)();await ringAudioContext.resume();playPresetRingtone(preset);}catch(e){console.warn("Ringtone unavailable",e);}
+}
 function ensureIncomingCallModal(){
  let overlay=$("incomingCallModal");if(overlay)return overlay;
  overlay=document.createElement("div");overlay.id="incomingCallModal";overlay.className="modal-overlay incoming-call-overlay";overlay.hidden=true;
@@ -554,6 +582,9 @@ function openProfile(){
  if(currentPhoto()){const img=document.createElement("img");img.src=currentPhoto();img.alt="صورتك الشخصية";$("profileAvatarPreview").appendChild(img);}else $("profileAvatarPreview").textContent=initials(currentName());
  $("themeSelect").value=localStorage.getItem(THEME_KEY)||"blue";
  $("soundSetting").checked=localStorage.getItem(SOUND_KEY)!=="off";
+ $("ringtonePreset").value=localStorage.getItem(RINGTONE_KEY)||"classic";
+ $("ringtoneStatus").textContent="";
+ getRingtoneClip().then(clip=>{if(clip){$("ringtonePreset").value="custom";$("ringtoneFileName").textContent=clip.name||"مقطع محفوظ";$("ringtoneStart").value=clip.start||0;$("ringtoneEnd").value=clip.end||clip.duration;$("ringtoneDuration").textContent="مدة الملف: "+clip.duration.toFixed(1)+" ثانية";$("saveRingtoneClip").disabled=false;}}).catch(()=>{});
  $("notifySetting").checked=localStorage.getItem(NOTIFY_KEY)==="on";
  $("profileError").hidden=true;$("profileModal").hidden=false;
 }
@@ -704,6 +735,41 @@ $("settingsContactSend")?.addEventListener("click",async()=>{
  }catch(error){
   note.textContent="تعذر إرسال الرسالة: "+(error.message||"تحقق من اتصال الإنترنت.");note.className="nameerror";note.hidden=false;
  }finally{button.disabled=false;button.textContent="إرسال إلى سيف";}
+});
+
+let selectedRingtoneFile=null,selectedRingtoneDuration=0;
+function setRingtoneStatus(message,isError=false){const node=$("ringtoneStatus");if(node){node.textContent=message;node.classList.toggle("error",isError);}}
+function stopRingtonePreview(){if(ringtonePreviewAudio){ringtonePreviewAudio.pause();ringtonePreviewAudio.removeAttribute("src");ringtonePreviewAudio.load();ringtonePreviewAudio=null;}}
+$("ringtonePreset").addEventListener("change",e=>{const value=e.target.value;localStorage.setItem(RINGTONE_KEY,value);if(value!=="custom")setRingtoneStatus("تم اختيار النغمة. ستعمل عند ورود مكالمة.");else setRingtoneStatus("اختر ملفًا صوتيًا واحفظ المقطع المخصص.");});
+$("ringtoneFile").addEventListener("change",e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith("audio/")){setRingtoneStatus("اختر ملفًا صوتيًا صالحًا.",true);return;}
+ if(file.size>25*1024*1024){setRingtoneStatus("حجم الملف أكبر من 25MB. اختر ملفًا أصغر.",true);e.target.value="";return;}
+ selectedRingtoneFile=file;const url=URL.createObjectURL(file),probe=new Audio();probe.preload="metadata";
+ probe.onloadedmetadata=()=>{selectedRingtoneDuration=Number.isFinite(probe.duration)?probe.duration:0;URL.revokeObjectURL(url);if(!selectedRingtoneDuration){setRingtoneStatus("تعذر قراءة مدة الملف الصوتي.",true);return;}$("ringtoneFileName").textContent=file.name;$("ringtoneStart").value="0";$("ringtoneEnd").value=selectedRingtoneDuration.toFixed(1);$("ringtoneStart").max=selectedRingtoneDuration;$("ringtoneEnd").max=selectedRingtoneDuration;$("ringtoneDuration").textContent="مدة الملف: "+selectedRingtoneDuration.toFixed(1)+" ثانية";$("saveRingtoneClip").disabled=false;$("ringtonePreset").value="custom";setRingtoneStatus("حدد بداية ونهاية المقطع ثم جرّبه واحفظه.");};
+ probe.onerror=()=>{URL.revokeObjectURL(url);setRingtoneStatus("هذا الملف غير مدعوم أو تالف.",true);};probe.src=url;
+});
+$("previewRingtone").addEventListener("click",async()=>{
+ try{
+  stopRingtonePreview();let blob=selectedRingtoneFile;
+  if(!blob){const saved=await getRingtoneClip();blob=saved?.blob;if(!blob)throw new Error("اختر أغنية من الهاتف أولًا.");}
+  const clip=ringtoneSegment();if(clip.start>=clip.end)throw new Error("يجب أن تكون النهاية بعد البداية.");
+  const url=URL.createObjectURL(blob),audio=new Audio(url);ringtonePreviewAudio=audio;audio.currentTime=clip.start;
+  audio.addEventListener("timeupdate",()=>{if(ringtonePreviewAudio===audio&&audio.currentTime>=clip.end)stopRingtonePreview();});
+  audio.addEventListener("ended",()=>{if(ringtonePreviewAudio===audio)stopRingtonePreview();});
+  await audio.play();setRingtoneStatus("تستمع الآن إلى الجزء المحدد.");
+ }catch(error){setRingtoneStatus(error.message||"تعذرت تجربة المقطع.",true);}
+});
+$("stopRingtonePreview").addEventListener("click",()=>{stopRingtonePreview();setRingtoneStatus("تم إيقاف التجربة.");});
+$("saveRingtoneClip").addEventListener("click",async()=>{
+ try{
+  const blob=selectedRingtoneFile|| (await getRingtoneClip())?.blob;if(!blob)throw new Error("اختر أغنية من الهاتف أولًا.");
+  const clip=ringtoneSegment(),duration=selectedRingtoneDuration|| (await getRingtoneClip())?.duration;
+  if(!duration||clip.start<0||clip.start>=clip.end||clip.end>duration)throw new Error("راجع وقت البداية والنهاية ضمن مدة الملف.");
+  const name=selectedRingtoneFile?.name||(await getRingtoneClip())?.name||"مقطع مخصص";
+  await storeRingtoneClip(blob,{name,duration,start:clip.start,end:clip.end});
+  localStorage.setItem(RINGTONE_KEY,"custom");$("ringtonePreset").value="custom";setRingtoneStatus("تم حفظ المقطع كنغمة رنين على هذا الجهاز.");
+ }catch(error){setRingtoneStatus(error.message||"تعذر حفظ النغمة.",true);}
 });
 $("profileForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("profileNameInput").value.trim();if(name.length<2){$("profileError").textContent="اكتب اسمًا من حرفين على الأقل.";$("profileError").hidden=false;return;}const changed=name!==currentName();localStorage.setItem(PROFILE_KEY,name.slice(0,30));localStorage.setItem(BIO_KEY,$("profileBioInput").value.trim().slice(0,120));localStorage.setItem(SOUND_KEY,$("soundSetting").checked?"on":"off");if($("notifySetting").checked){await enableNotifications();}else{localStorage.setItem(NOTIFY_KEY,"off");}applyTheme($("themeSelect").value);$("identity").textContent="أهلاً، "+name;$("profileModal").hidden=true;try{await savePresence();await loadPeople();}catch(e){status("حُفظت التعديلات محليًا لكن تعذر تحديث الملف على الخادم: "+e.message,true);}if(changed&&selectedId){const p=people.find(x=>x.user_id===selectedId);if(p)$("chatTitle").textContent=p.display_name;}renderPeople();});
 $("nameSetupForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("displayNameInput").value.trim();if(name.length<2){$("nameSetupError").textContent="اكتب اسمًا من حرفين على الأقل.";$("nameSetupError").hidden=false;return;}localStorage.setItem(PROFILE_KEY,name.slice(0,30));$("nameSetup").hidden=true;$("identity").textContent="أهلاً، "+name;$("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;$("setupNotice").hidden=false;$("setupNotice").textContent="اختر اسم صديقك من القائمة. يجب أن يفتح صديقك الموقع ويكتب اسمه أيضًا.";selectedId=null;lastSignature="";renderMessages();renderPeople();await refresh();});
