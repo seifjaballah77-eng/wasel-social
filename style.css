@@ -2061,3 +2061,7 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 :root[data-mode="light"] .admin-gold-toggle{background:linear-gradient(135deg,#fff1cc,#e8c87e)!important;color:#4d350d!important;border-color:#cda95f!important}
 :root[data-mode="light"] .mode-toggle{background:#fff!important;color:#34434b!important;border-color:#d9e1e5!important}
 @media(prefers-reduced-motion:reduce){.seif-verified-badge:after{animation:none!important}.admin-tabs button,.admin-badge-choice,.admin-case .admin-report-actions button{transition:none!important}}
+
+.admin-gold-toggle{margin-top:20px!important;margin-bottom:8px!important;box-shadow:0 7px 20px rgba(0,0,0,.14),0 0 16px rgba(211,171,91,.08);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.admin-gold-toggle:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 10px 23px rgba(0,0,0,.18),0 0 20px rgba(211,171,91,.15)}
+.admin-gold-note{margin-bottom:18px!important;padding-bottom:14px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(190,155,89,.35),transparent) 1}
