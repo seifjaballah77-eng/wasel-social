@@ -224,6 +224,31 @@ async function endCall(remoteEnded=false){
  if(info)await saveCallLog(info);
  status("انتهت المكالمة.");
 }
+// End the active call when the tab, browser, or app page is closed or navigated away.
+function terminateCallOnPageExit(){
+ const info=activeCallInfo;
+ if(!info)return;
+ activeCallInfo=null;
+ clearInterval(callClockTimer);callClockTimer=null;
+ clearInterval(callSignalTimer);callSignalTimer=null;
+ if(info.offerMessageId){
+  try{
+   fetch(API+"wasel_chat_messages?id=eq."+encodeURIComponent(info.offerMessageId)+"&room_id=eq."+encodeURIComponent(ROOM),{
+    method:"PATCH",headers,
+    body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"ended",String(Date.now())].join("|")}),
+    keepalive:true
+   }).catch(()=>{});
+  }catch(e){}
+ }
+ const apiInstance=activeCallApi;activeCallApi=null;
+ if(apiInstance){
+  try{apiInstance.executeCommand("hangup");}catch(e){}
+  try{apiInstance.dispose();}catch(e){}
+ }
+}
+window.addEventListener("pagehide",terminateCallOnPageExit);
+window.addEventListener("beforeunload",terminateCallOnPageExit);
+
 async function openCallsHistory(){
  let overlay=$("callsHistoryModal");
  if(!overlay){
