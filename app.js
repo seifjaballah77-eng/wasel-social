@@ -686,6 +686,20 @@ $("deleteAccountButton").addEventListener("click",async()=>{
   $("profileError").hidden=false;
  }
 });
+$("settingsContactSend")?.addEventListener("click",async()=>{
+ const field=$("settingsContactMessage"),note=$("settingsContactStatus"),button=$("settingsContactSend");
+ const message=(field?.value||"").trim();
+ if(!message){note.textContent="اكتب رسالتك أولاً.";note.hidden=false;return;}
+ if(message.length>1800){note.textContent="الرسالة طويلة جدًا.";note.hidden=false;return;}
+ if(myId===SEIF_ARABIC_ID){note.textContent="هذا القسم مخصص لرسائل المستخدمين إلى مالك التطبيق.";note.hidden=false;return;}
+ button.disabled=true;button.textContent="جارٍ الإرسال…";note.hidden=true;
+ try{
+  await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName()||"مستخدم",recipient_id:SEIF_ARABIC_ID,body:message,image_data:null})});
+  field.value="";note.textContent="تم إرسال رسالتك إلى سيف كرسالة عادية.";note.className="settings-contact-success";note.hidden=false;
+ }catch(error){
+  note.textContent="تعذر إرسال الرسالة: "+(error.message||"تحقق من اتصال الإنترنت.");note.className="nameerror";note.hidden=false;
+ }finally{button.disabled=false;button.textContent="إرسال إلى سيف";}
+});
 $("profileForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("profileNameInput").value.trim();if(name.length<2){$("profileError").textContent="اكتب اسمًا من حرفين على الأقل.";$("profileError").hidden=false;return;}const changed=name!==currentName();localStorage.setItem(PROFILE_KEY,name.slice(0,30));localStorage.setItem(BIO_KEY,$("profileBioInput").value.trim().slice(0,120));localStorage.setItem(SOUND_KEY,$("soundSetting").checked?"on":"off");if($("notifySetting").checked){await enableNotifications();}else{localStorage.setItem(NOTIFY_KEY,"off");}applyTheme($("themeSelect").value);$("identity").textContent="أهلاً، "+name;$("profileModal").hidden=true;try{await savePresence();await loadPeople();}catch(e){status("حُفظت التعديلات محليًا لكن تعذر تحديث الملف على الخادم: "+e.message,true);}if(changed&&selectedId){const p=people.find(x=>x.user_id===selectedId);if(p)$("chatTitle").textContent=p.display_name;}renderPeople();});
 $("nameSetupForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("displayNameInput").value.trim();if(name.length<2){$("nameSetupError").textContent="اكتب اسمًا من حرفين على الأقل.";$("nameSetupError").hidden=false;return;}localStorage.setItem(PROFILE_KEY,name.slice(0,30));$("nameSetup").hidden=true;$("identity").textContent="أهلاً، "+name;$("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;$("setupNotice").hidden=false;$("setupNotice").textContent="اختر اسم صديقك من القائمة. يجب أن يفتح صديقك الموقع ويكتب اسمه أيضًا.";selectedId=null;lastSignature="";renderMessages();renderPeople();await refresh();});
 
