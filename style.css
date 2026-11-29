@@ -1411,3 +1411,61 @@ button,input,textarea,select,.toolbutton,.attach-button,.side-action,.head-icon,
   ::view-transition-group(root),::view-transition-new(root){animation:none!important}
   #themeModeToggle.theme-toggle-animating .ui-icon{animation:none}
 }
+
+
+/* Full-interface theme transition — works even without View Transitions API */
+:root{--mode-motion:background-color .52s cubic-bezier(.2,.7,.2,1),color .42s ease,border-color .48s ease,box-shadow .48s ease,fill .42s ease,stroke .42s ease}
+html,body,body * ,body *::before,body *::after{
+ transition:background-color .52s cubic-bezier(.2,.7,.2,1),color .42s ease,border-color .48s ease,box-shadow .48s ease,fill .42s ease,stroke .42s ease;
+}
+#themeModeToggle .ui-icon{transition:transform .62s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+:root.theme-switching .topbar,
+:root.theme-switching .panel,
+:root.theme-switching .mobile-nav,
+:root.theme-switching .composerwrap,
+:root.theme-switching .chathead,
+:root.theme-switching .chatlog,
+:root.theme-switching .messageform,
+:root.theme-switching .person,
+:root.theme-switching .bubble,
+:root.theme-switching .modal-card,
+:root.theme-switching .call-card{
+ animation:seifThemeSurfacePulse .62s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes seifThemeSurfacePulse{
+ 0%{filter:brightness(.88);transform:translateY(3px)}
+ 55%{filter:brightness(1.08);transform:translateY(0)}
+ 100%{filter:brightness(1);transform:translateY(0)}
+}
+/* Restore genuinely distinct light surfaces after the rounded-chat overrides. */
+:root[data-mode="light"] body{background:#e9edef;color:#111b21}
+:root[data-mode="light"] .topbar{background:#f0f2f5;color:#111b21;border-color:#d8dee3}
+:root[data-mode="light"] .brand,:root[data-mode="light"] .sidehead h1,:root[data-mode="light"] .chatperson h2{color:#111b21}
+:root[data-mode="light"] .identity,:root[data-mode="light"] .mode-toggle{background:#fff;color:#41525b;border-color:#d9e1e5}
+:root[data-mode="light"] .panel{background:#fff;color:#111b21;border-color:#d8dee3;box-shadow:0 8px 28px rgba(32,50,60,.08)}
+:root[data-mode="light"] .chathead,:root[data-mode="light"] .composerwrap{background:#f7f9fa;color:#111b21;border-color:#d8e0e4}
+:root[data-mode="light"] .chatlog,:root[data-mode="light"] #chatLog[data-background="plain"]{background:#efeae2;color:#111b21}
+:root[data-mode="light"] .searchbox,:root[data-mode="light"] .searchbox input,:root[data-mode="light"] .side-action{background:#f0f2f5;color:#41525b;border-color:#e0e5e8}
+:root[data-mode="light"] .person{background:transparent;color:#111b21;border-color:#edf0f2}
+:root[data-mode="light"] .person:hover,:root[data-mode="light"] .person.active{background:#f0f2f5;color:#111b21}
+:root[data-mode="light"] .personmeta strong,:root[data-mode="light"] .chatperson h2{color:#111b21}
+:root[data-mode="light"] .personmeta small,:root[data-mode="light"] .chatperson p,:root[data-mode="light"] .composerhint,:root[data-mode="light"] .privacyhint{color:#667781}
+:root[data-mode="light"] .head-icon,:root[data-mode="light"] .mobile-back,:root[data-mode="light"] .sidebar-icon,:root[data-mode="light"] .attach-button,:root[data-mode="light"] .emoji-trigger{color:#41525b}
+:root[data-mode="light"] .head-icon:hover,:root[data-mode="light"] .mobile-back:hover,:root[data-mode="light"] .sidebar-icon:hover,:root[data-mode="light"] .attach-button:hover,:root[data-mode="light"] .emoji-trigger:hover{background:#e8edef;color:#111b21}
+:root[data-mode="light"] .messageform{background:#fff;border-color:#dce3e7}
+:root[data-mode="light"] #messageText{color:#111b21}
+:root[data-mode="light"] #messageText::placeholder{color:#87949b}
+:root[data-mode="light"] .attachment-menu,:root[data-mode="light"] .emoji-panel,:root[data-mode="light"] .reply-preview{background:#fff;color:#111b21;border-color:#dce3e7}
+:root[data-mode="light"] .bubble:not(.mine){background:#fff;color:#111b21;border:1px solid #e3e8eb}
+:root[data-mode="light"] .bubble:not(.mine) .stamp{color:#718087}
+:root[data-mode="light"] .bubble.mine{background:linear-gradient(135deg,#d9fdd3,#c8f5c0);color:#111b21}
+:root[data-mode="light"] .bubble.mine .stamp{color:#55735b}
+:root[data-mode="light"] .day-divider{background:#dce5e8;color:#53636a;border-color:#d2dcdf}
+:root[data-mode="light"] .welcome{color:#667781}
+:root[data-mode="light"] .modal-card,:root[data-mode="light"] .incoming-call-card{background:#fff;color:#111b21;border-color:#dce3e7}
+:root[data-mode="light"] .modal-card input,:root[data-mode="light"] .modal-card textarea{background:#f7f9fa;color:#111b21;border-color:#dce3e7}
+:root[data-mode="light"] .emoji-picker-full{background:#fff;color:#111b21;border-color:#dce3e7}
+@media(prefers-reduced-motion:reduce){
+ html,body,body *,body *::before,body *::after{transition:none!important}
+ :root.theme-switching .topbar,:root.theme-switching .panel,:root.theme-switching .mobile-nav,:root.theme-switching .composerwrap,:root.theme-switching .chathead,:root.theme-switching .chatlog,:root.theme-switching .messageform,:root.theme-switching .person,:root.theme-switching .bubble,:root.theme-switching .modal-card,:root.theme-switching .call-card{animation:none!important}
+}
