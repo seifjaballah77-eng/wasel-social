@@ -1594,3 +1594,49 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 .settings-contact-section textarea{width:100%;min-height:88px;resize:vertical}
 .settings-contact-section button{justify-self:start}
 .settings-contact-success{color:#1b9c72!important;font-size:.88rem}
+
+
+/* Seif Messages — subtle motion and interaction polish */
+@keyframes seifMessageSpringIn{
+  0%{opacity:0;transform:translateY(10px) scale(.85)}
+  72%{opacity:1;transform:translateY(-1px) scale(1.025)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.bubble.spring-in{transform-origin:bottom left;animation:seifMessageSpringIn .42s cubic-bezier(.34,1.56,.64,1) both}
+.bubble.mine.spring-in{transform-origin:bottom right}
+@media (prefers-reduced-motion:reduce){.bubble.spring-in{animation:none}}
+:root[data-mode="dark"] .bubble.mine{
+  background:linear-gradient(135deg,#087e75 0%,#1765a8 48%,#5144a7 100%);
+  background-attachment:fixed;
+  background-size:100vw 100vh;
+  box-shadow:0 4px 18px #0c9da52b;
+}
+.chathead #chatSubtitle.typing-now{display:flex;align-items:center;gap:5px}
+.typing-dots{display:inline-flex;align-items:center;gap:4px;height:13px}
+.typing-dots i{width:5px;height:5px;border-radius:50%;background:#39f5ff;box-shadow:0 0 6px #39f5ff,0 0 12px #39f5ff88;animation:seifTypingWave .72s ease-in-out infinite}
+.typing-dots i:nth-child(2){animation-delay:.15s}
+.typing-dots i:nth-child(3){animation-delay:.3s}
+@keyframes seifTypingWave{0%,60%,100%{opacity:.48;transform:translateY(0) scale(.82)}30%{opacity:1;transform:translateY(-5px) scale(1.2);box-shadow:0 0 9px #39f5ff,0 0 17px #39f5ff}}
+.secret-message{display:inline-block;filter:blur(6px);opacity:.72;cursor:pointer;user-select:none;transition:filter .35s ease,opacity .35s ease}
+.secret-message:hover,.secret-message:focus-visible,.secret-message.is-revealed{filter:blur(0);opacity:1;user-select:text}
+.secret-message:focus-visible{outline:1px solid #39f5ff;outline-offset:4px;border-radius:5px}
+.composerwrap{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.composerwrap:focus-within{transform:translateY(-2px);box-shadow:0 -5px 24px #39f5ff18,inset 0 1px #39f5ff55;border-top-color:#39f5ff88}
+.messageform{transition:transform .2s ease,filter .2s ease}
+.messageform:focus-within{transform:scale(1.008)}
+.messageform:focus-within button:not(:disabled){filter:drop-shadow(0 0 8px #39f5ff77);box-shadow:0 0 0 1px #39f5ff66,0 0 16px #39f5ff33}
+.bubble{transition:transform .18s ease,box-shadow .18s ease}
+.bubble:hover{transform:translateY(-1px);box-shadow:0 5px 18px #0003}
+.message-actions{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
+.bubble:hover .message-actions,.bubble:focus-within .message-actions{opacity:1;visibility:visible;pointer-events:auto}
+.message-actions-toggle{opacity:0;transition:opacity .18s ease}
+.bubble:hover .message-actions-toggle,.bubble:focus-within .message-actions-toggle{opacity:1}
+@media(max-width:620px){
+  .message-actions{opacity:1;visibility:visible;pointer-events:auto}
+  .message-actions-toggle{opacity:1}
+  .bubble:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .composerwrap,.messageform,.bubble,.message-actions,.message-actions-toggle{transition:none}
+  .typing-dots i{animation:none}
+}
