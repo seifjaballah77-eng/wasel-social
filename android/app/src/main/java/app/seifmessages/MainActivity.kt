@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildScreen() {
-        val scroll = ScrollView(this).apply { fillViewport = true }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(20), dp(18), dp(28))
