@@ -1640,3 +1640,32 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
   .composerwrap,.messageform,.bubble,.message-actions,.message-actions-toggle{transition:none}
   .typing-dots i{animation:none}
 }
+
+/* Seif Messages — incoming radar, grouped corners, date glow and chat polish */
+@keyframes seifIncomingRipple{0%{transform:scale(.85);opacity:.62}100%{transform:scale(2.25);opacity:0}}
+.bubble.incoming-ping::before{content:"";position:absolute;z-index:0;pointer-events:none;inset-block-start:7px;inset-inline-start:7px;width:18px;height:18px;border:1.5px solid rgba(57,245,255,.9);border-radius:50%;box-shadow:0 0 10px rgba(57,245,255,.45);animation:seifIncomingRipple .85s ease-out 2 both}
+.bubble.mine.incoming-ping::before{inset-inline-start:auto;inset-inline-end:7px}
+.bubble.group-first:not(.mine){border-end-start-radius:5px;border-start-start-radius:18px}
+.bubble.group-middle:not(.mine){border-start-start-radius:5px;border-end-start-radius:5px}
+.bubble.group-last:not(.mine){border-start-start-radius:5px;border-end-start-radius:18px}
+.bubble.group-first.mine{border-end-end-radius:5px;border-start-end-radius:18px}
+.bubble.group-middle.mine{border-start-end-radius:5px;border-end-end-radius:5px}
+.bubble.group-last.mine{border-start-end-radius:5px;border-end-end-radius:18px}
+.bubble.group-middle::after,.bubble.group-last::after{display:none}
+.day-divider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:12px 0 8px;color:#91a8bd;font-size:11px;font-weight:700;letter-spacing:.15px;text-shadow:0 0 12px rgba(57,245,255,.16)}
+.day-divider::before,.day-divider::after{content:"";height:1px;flex:1;max-width:150px;background:linear-gradient(90deg,transparent,rgba(57,245,255,.52));box-shadow:0 0 7px rgba(57,245,255,.18)}
+.day-divider::after{background:linear-gradient(90deg,rgba(57,245,255,.52),transparent)}
+.bubble .formatted-message a,.bubble a:not(.message-actions a){display:inline-block;max-width:100%;overflow-wrap:anywhere;border:1px solid rgba(57,245,255,.13);border-radius:9px;padding:1px 5px;color:#83efff;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.bubble .formatted-message a:hover,.bubble a:not(.message-actions a):hover{transform:translateY(-2px);border-color:rgba(57,245,255,.55);background:rgba(57,245,255,.07);box-shadow:0 5px 16px rgba(0,0,0,.2),0 0 14px rgba(57,245,255,.14)}
+.bubble img,.bubble audio,.bubble .voice-message-player{transition:transform .2s ease,box-shadow .2s ease,outline-color .2s ease;outline:1px solid transparent}
+.bubble img:hover,.bubble .voice-message-player:hover{transform:translateY(-2px);outline-color:rgba(57,245,255,.42);box-shadow:0 8px 22px rgba(0,0,0,.24),0 0 16px rgba(57,245,255,.13)}
+.bubble.is-highlighted{background:color-mix(in srgb,var(--seif-bubble-fill) 82%,#b5f7ff 18%);border-inline-start:3px solid #39f5ff;box-shadow:0 0 0 1px rgba(57,245,255,.42),0 0 22px rgba(57,245,255,.2);animation:seifHighlightFlash 1.8s ease both}
+@keyframes seifHighlightFlash{0%,100%{box-shadow:0 0 0 1px rgba(57,245,255,.35),0 0 18px rgba(57,245,255,.14)}35%{box-shadow:0 0 0 2px rgba(57,245,255,.72),0 0 28px rgba(57,245,255,.28)}}
+.chatlog{scrollbar-width:thin;scrollbar-color:rgba(57,245,255,.28) transparent}
+.chatlog::-webkit-scrollbar{display:block;width:5px}
+.chatlog::-webkit-scrollbar-track{background:transparent}
+.chatlog::-webkit-scrollbar-thumb{border-radius:99px;background:rgba(57,245,255,.22);transition:background .2s,box-shadow .2s}
+.chatlog:hover::-webkit-scrollbar-thumb{background:rgba(57,245,255,.58);box-shadow:0 0 9px rgba(57,245,255,.35)}
+.chatlog:hover{scrollbar-color:rgba(57,245,255,.58) transparent}
+@media(max-width:620px){.chatlog::-webkit-scrollbar{width:3px}.bubble img:hover,.bubble .voice-message-player:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.bubble.incoming-ping::before{animation:none;display:none}.bubble.is-highlighted{animation:none}.bubble .formatted-message a,.bubble img,.bubble .voice-message-player{transition:none}}
