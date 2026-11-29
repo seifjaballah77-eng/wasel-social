@@ -1079,7 +1079,7 @@ function installFloatingActions(){
 
 
 function ownerGoldDeviceId(){let id=localStorage.getItem(OWNER_GOLD_DEVICE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(OWNER_GOLD_DEVICE_KEY,id);}return id;}
-function applyOwnerGoldStyle(enabled){const existing=document.getElementById("seifOwnerGoldStyles");if(!enabled){existing?.remove();document.documentElement.removeAttribute("data-owner-gold");return;}document.documentElement.setAttribute("data-owner-gold","true");if(!existing){const link=document.createElement("link");link.id="seifOwnerGoldStyles";link.rel="stylesheet";link.href="./owner-gold.css?v=3";document.head.appendChild(link);}}
+function applyOwnerGoldStyle(enabled){const existing=document.getElementById("seifOwnerGoldStyles");if(!enabled){existing?.remove();document.documentElement.removeAttribute("data-owner-gold");return;}document.documentElement.setAttribute("data-owner-gold","true");if(!existing){const link=document.createElement("link");link.id="seifOwnerGoldStyles";link.rel="stylesheet";link.href="./owner-gold.css?v=4";document.head.appendChild(link);}}
 function syncOwnerGoldButton(button,registeredDeviceId,currentDeviceId){const active=registeredDeviceId===currentDeviceId;button.textContent=active?"إيقاف المظهر الذهبي عن هذا الجهاز":registeredDeviceId?"نقل المظهر الذهبي إلى هذا الجهاز":"تفعيل المظهر الذهبي على هذا الجهاز";button.setAttribute("aria-pressed",String(active));}
 function createOwnerPanel(registeredGoldDeviceId=null){
  window.seifIsOwner=true;
