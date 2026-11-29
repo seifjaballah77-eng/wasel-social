@@ -247,3 +247,8 @@ drop policy if exists "Owner can register one gold-theme device" on public.seif_
 create policy "Owner can register one gold-theme device" on public.seif_admin_roles for update to authenticated
 using ((select auth.uid()) = user_id and role = 'owner' and coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), true) = false)
 with check ((select auth.uid()) = user_id and role = 'owner' and coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), true) = false);
+
+
+-- Verification badge style support
+alter table public.wasel_user_verifications add column if not exists badge_type text not null default 'blue';
+alter table public.wasel_chat_people add column if not exists badge_type text not null default 'blue';
