@@ -1683,3 +1683,124 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 
 #chatLog .bubble{color:var(--text-primary,#e9edef);}
 #chatLog .bubble .unavailable-message{color:inherit;opacity:.82;font-size:13px;}
+
+
+/* Message layout: compact content bubble with independent reaction/action rows. */
+#chatLog .message-item{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:flex-start;
+  align-self:flex-start;
+  gap:5px;
+  width:fit-content;
+  min-width:0;
+  max-width:min(88%,680px);
+  position:relative;
+  isolation:isolate;
+}
+#chatLog .message-item.mine{
+  align-self:flex-end;
+  align-items:flex-end;
+}
+#chatLog .message-item>.bubble{
+  display:flex;
+  flex:0 1 auto;
+  flex-direction:column;
+  align-self:auto;
+  width:fit-content;
+  min-width:0;
+  max-width:100%;
+  padding:10px 13px 8px;
+  border-radius:17px;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+#chatLog .message-item>.bubble.mine{
+  align-self:auto;
+  border-radius:17px;
+}
+#chatLog .message-item>.bubble.group-first:not(.mine){border-start-start-radius:17px;border-end-start-radius:6px}
+#chatLog .message-item>.bubble.group-middle:not(.mine){border-start-start-radius:6px;border-end-start-radius:6px}
+#chatLog .message-item>.bubble.group-last:not(.mine){border-start-start-radius:6px;border-end-start-radius:17px}
+#chatLog .message-item>.bubble.group-first.mine{border-start-end-radius:17px;border-end-end-radius:6px}
+#chatLog .message-item>.bubble.group-middle.mine{border-start-end-radius:6px;border-end-end-radius:6px}
+#chatLog .message-item>.bubble.group-last.mine{border-start-end-radius:6px;border-end-end-radius:17px}
+#chatLog .message-item>.bubble .formatted-message{
+  width:fit-content;
+  min-width:0;
+  max-width:100%;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+#chatLog .message-item>.bubble .stamp{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  align-self:stretch;
+  gap:4px;
+  max-width:100%;
+  margin-top:5px;
+  line-height:1.45;
+  text-align:end;
+  white-space:normal;
+  direction:rtl;
+  unicode-bidi:plaintext;
+}
+#chatLog .message-item>.bubble:not(.mine) .stamp{justify-content:flex-start;text-align:start}
+#chatLog .message-item>.reaction-row,
+#chatLog .message-item>.message-actions{
+  display:flex;
+  flex:0 1 auto;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+  width:fit-content;
+  min-width:0;
+  max-width:100%;
+  padding:3px 5px;
+  border-radius:12px;
+  position:relative;
+  z-index:2;
+}
+#chatLog .message-item.theirs>.reaction-row,
+#chatLog .message-item.theirs>.message-actions{justify-content:flex-start}
+#chatLog .message-item>.reaction-row:empty{display:none}
+#chatLog .message-item>.message-actions{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  background:rgba(8,17,34,.92);
+  border:1px solid rgba(57,245,255,.2);
+  box-shadow:0 5px 18px rgba(0,0,0,.2);
+}
+#chatLog .message-item:hover>.message-actions,
+#chatLog .message-item:focus-within>.message-actions{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+#chatLog .message-item>.message-actions button,
+#chatLog .message-item>.reaction-row button{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:29px;
+  max-width:100%;
+  white-space:nowrap;
+}
+#chatLog .message-item>.message-actions-toggle{align-self:flex-end}
+#chatLog .message-item>.bubble .quoted-message,
+#chatLog .message-item>.bubble .pinned-label{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:620px){
+  #chatLog .message-item{max-width:92%}
+  #chatLog .message-item>.bubble{padding:9px 11px 7px;max-width:100%}
+  #chatLog .message-item>.reaction-row,
+  #chatLog .message-item>.message-actions{opacity:1;visibility:visible;pointer-events:auto}
+  #chatLog .message-item>.message-actions{justify-content:flex-start}
+}
