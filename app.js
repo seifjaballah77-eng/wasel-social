@@ -73,7 +73,7 @@ async function api(path,options={}){
  const raw=await response.text();return raw?JSON.parse(raw):[];
 }
 
-let activeCallApi=null,callScriptPromise=null,activeCallInfo=null,callClockTimer=null,callSignalTimer=null,incomingRingTimer=null,incomingToneTimer=null,handledCallOffers=new Set(),incomingCallOffer=null,ringAudioContext=null,incomingRingtoneAudio=null,ringtonePreviewAudio=null,ringtoneObjectUrl=null;
+let activeCallApi=null,callScriptPromise=null,activeCallInfo=null,callClockTimer=null,callSignalTimer=null,incomingRingTimer=null,incomingToneTimer=null,handledCallOffers=new Set(),incomingCallOffer=null,ringAudioContext=null,incomingRingtoneAudio=null,ringtonePreviewAudio=null,ringtoneObjectUrl=null,ringtonePreviewUrl=null,ringtonePreviewTimer=null;
 const RINGTONE_KEY="seif-chat-ringtone-v1",RINGTONE_DB="seif-ringtone-store-v1";
 const CALL_LOG_PREFIX="[[SEIF_CALL_LOG]]";
 const CALL_OFFER_PREFIX="[[SEIF_CALL_OFFER]]";
@@ -753,16 +753,20 @@ $("ringtoneFile").addEventListener("change",e=>{
 ["ringtoneEnd","ringtoneEndRange"].forEach(id=>$(id).addEventListener("input",e=>{const v=e.target.value;$("ringtoneEnd").value=v;$("ringtoneEndRange").value=v;}));
 $("previewRingtone").addEventListener("click",async()=>{
  try{
-  stopRingtonePreview();let blob=selectedRingtoneFile;
+  stopRingtonePreview();clearTimeout(ringtonePreviewTimer);
+  if($("ringtonePreset").value!=="custom"&&!selectedRingtoneFile){
+   await startRingtone();ringtonePreviewTimer=setTimeout(()=>stopRingtone(),4500);setRingtoneStatus("تجربة النغمة الجاهزة لمدة قصيرة.");return;
+  }
+  let blob=selectedRingtoneFile;
   if(!blob){const saved=await getRingtoneClip();blob=saved?.blob;if(!blob)throw new Error("اختر أغنية من الهاتف أولًا.");}
   const clip=ringtoneSegment();if(clip.start>=clip.end)throw new Error("يجب أن تكون النهاية بعد البداية.");
-  const url=URL.createObjectURL(blob),audio=new Audio(url);ringtonePreviewUrl=url;ringtonePreviewAudio=audio;audio.currentTime=clip.start;
+  ringtonePreviewUrl=URL.createObjectURL(blob);const audio=new Audio(ringtonePreviewUrl);ringtonePreviewAudio=audio;audio.currentTime=clip.start;
   audio.addEventListener("timeupdate",()=>{if(ringtonePreviewAudio===audio&&audio.currentTime>=clip.end)stopRingtonePreview();});
   audio.addEventListener("ended",()=>{if(ringtonePreviewAudio===audio)stopRingtonePreview();});
   await audio.play();setRingtoneStatus("تستمع الآن إلى الجزء المحدد.");
- }catch(error){setRingtoneStatus(error.message||"تعذرت تجربة المقطع.",true);}
+ }catch(error){setRingtoneStatus(error.message||"تعذرت تجربة النغمة.",true);}
 });
-$("stopRingtonePreview").addEventListener("click",()=>{stopRingtonePreview();setRingtoneStatus("تم إيقاف التجربة.");});
+$("stopRingtonePreview").addEventListener("click",()=>{clearTimeout(ringtonePreviewTimer);stopRingtonePreview();stopRingtone();setRingtoneStatus("تم إيقاف التجربة.");});
 $("saveRingtoneClip").addEventListener("click",async()=>{
  try{
   const blob=selectedRingtoneFile|| (await getRingtoneClip())?.blob;if(!blob)throw new Error("اختر أغنية من الهاتف أولًا.");
