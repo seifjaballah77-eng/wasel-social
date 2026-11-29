@@ -44,3 +44,38 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(199,151,62,.12),transpare
 .seif-floating-toggle{border-color:#d5b46d!important;background:linear-gradient(135deg,#f0d995,#c18b36 58%,#76501e)!important;color:#211706!important;box-shadow:0 10px 28px #0009,0 0 24px #e6bd6744!important}
 .seif-floating-action{border-color:#9d773b88!important;background:linear-gradient(145deg,#21190e,#100e09)!important;color:#f2d58c!important}
 .seif-floating-action:hover{border-color:#e6bd67!important;box-shadow:0 0 18px #e6bd6722!important}
+
+
+/* Light mode wins over owner-gold branding; the gold accent remains only as a trim. */
+:root[data-mode="light"][data-owner-gold="true"] body{background:#edf1f4!important;color:#17232b!important}
+:root[data-mode="light"][data-owner-gold="true"] .topbar{background:#f8fafb!important;color:#17232b!important;border-color:#dbe2e7!important;box-shadow:0 4px 18px rgba(35,54,68,.06)!important}
+:root[data-mode="light"][data-owner-gold="true"] .brand,:root[data-mode="light"][data-owner-gold="true"] .brand small,:root[data-mode="light"][data-owner-gold="true"] .sidehead h1,:root[data-mode="light"][data-owner-gold="true"] .chatperson h2{color:#17232b!important}
+:root[data-mode="light"][data-owner-gold="true"] .brandmark,:root[data-mode="light"][data-owner-gold="true"] .namebrand{background:linear-gradient(135deg,#f5dfaa,#d5ad5c)!important;color:#3e2c0b!important}
+:root[data-mode="light"][data-owner-gold="true"] .panel{background:#fff!important;color:#17232b!important;border:1px solid #dce3e8!important;box-shadow:0 10px 30px rgba(35,54,68,.08)!important}
+:root[data-mode="light"][data-owner-gold="true"] .chathead,:root[data-mode="light"][data-owner-gold="true"] .composerwrap{background:#f8fafb!important;color:#17232b!important;border-color:#dce3e8!important}
+:root[data-mode="light"][data-owner-gold="true"] .chatlog{background:#efeae2!important;color:#17232b!important}
+:root[data-mode="light"][data-owner-gold="true"] .person,:root[data-mode="light"][data-owner-gold="true"] .personmeta strong,:root[data-mode="light"][data-owner-gold="true"] .chatperson h2{color:#17232b!important}
+:root[data-mode="light"][data-owner-gold="true"] .personmeta small,:root[data-mode="light"][data-owner-gold="true"] .chatperson p,:root[data-mode="light"][data-owner-gold="true"] .composerhint,:root[data-mode="light"][data-owner-gold="true"] .privacyhint,:root[data-mode="light"][data-owner-gold="true"] footer{color:#667781!important}
+:root[data-mode="light"][data-owner-gold="true"] .side-action,:root[data-mode="light"][data-owner-gold="true"] .head-icon,:root[data-mode="light"][data-owner-gold="true"] .sidebar-icon,:root[data-mode="light"][data-owner-gold="true"] .mobile-back,:root[data-mode="light"][data-owner-gold="true"] .attach-button{background:#f1f4f6!important;color:#42545e!important;border-color:#dce3e8!important}
+:root[data-mode="light"][data-owner-gold="true"] .messageform input,:root[data-mode="light"][data-owner-gold="true"] .namecard input{background:#fff!important;color:#17232b!important;border-color:#d4dde3!important}
+:root[data-mode="light"][data-owner-gold="true"] .bubble{background:#fff!important;color:#17232b!important;border-color:#e2e7eb!important}
+:root[data-mode="light"][data-owner-gold="true"] .bubble.mine{background:#d9fdd3!important;color:#17232b!important;border-color:#c2ebbc!important}
+:root[data-mode="light"][data-owner-gold="true"] .secure,:root[data-mode="light"][data-owner-gold="true"] .identity{color:#42545e!important}
+:root[data-mode="light"][data-owner-gold="true"] .seif-admin-overlay{background:rgba(35,49,60,.42)!important}
+:root[data-mode="light"][data-owner-gold="true"] .seif-admin-panel{background:linear-gradient(145deg,#fff,#f2f6f8)!important;color:#17232b!important;border-color:#d7c18e!important;box-shadow:0 24px 80px rgba(25,43,55,.22)!important}
+:root[data-mode="light"][data-owner-gold="true"] .seif-admin-panel h2,:root[data-mode="light"][data-owner-gold="true"] .admin-user-tools h3,:root[data-mode="light"][data-owner-gold="true"] .admin-verify-grant h4{color:#87601f!important}
+:root[data-mode="light"][data-owner-gold="true"] .seif-admin-panel header p,:root[data-mode="light"][data-owner-gold="true"] .admin-user-tools small,:root[data-mode="light"][data-owner-gold="true"] .admin-gold-note,:root[data-mode="light"][data-owner-gold="true"] .admin-grant-hint{color:#64727b!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-user-tools,:root[data-mode="light"][data-owner-gold="true"] .admin-extra-tools,:root[data-mode="light"][data-owner-gold="true"] .admin-verify-grant{background:linear-gradient(145deg,#fff,#f8f9fa)!important;border-color:#e1d5b8!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-user-tools input,:root[data-mode="light"][data-owner-gold="true"] .admin-user-tools textarea,:root[data-mode="light"][data-owner-gold="true"] .admin-verify-grant>input,:root[data-mode="light"][data-owner-gold="true"] .admin-extra-content input,:root[data-mode="light"][data-owner-gold="true"] .admin-extra-content textarea{background:#fff!important;color:#17232b!important;border-color:#d6dfe4!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-stats div,:root[data-mode="light"][data-owner-gold="true"] .admin-stat-grid article{background:linear-gradient(145deg,#fff,#f5f7f9)!important;border-color:#dfd1ad!important;box-shadow:0 9px 22px rgba(45,57,67,.08)!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-stats span,:root[data-mode="light"][data-owner-gold="true"] .admin-stat-grid span{color:#65737c!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-case{background:#fff!important;border-color:#e1e6e9!important;color:#26343c!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-case-top strong,:root[data-mode="light"][data-owner-gold="true"] .admin-case>p{color:#26343c!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-tabs button,:root[data-mode="light"][data-owner-gold="true"] .admin-report-actions button{background:#f5f7f8!important;color:#34434b!important;border-color:#dce3e7!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-tabs button.active{background:linear-gradient(135deg,#fff2d4,#f4e4bd)!important;color:#654713!important;border-color:#d7b66e!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-badge-choice{background:#fff!important;color:#27363e!important;border-color:#dce3e7!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-verify-preview{background:#f8fafb!important;border-color:#dce3e7!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-verify-preview strong{color:#26343c!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-close{background:#fff!important;color:#70521e!important;border-color:#e0d3b4!important}
+:root[data-mode="light"][data-owner-gold="true"] .admin-gold-toggle{background:linear-gradient(135deg,#fff1cc,#e8c87e)!important;color:#4d350d!important;border-color:#cda95f!important}
+:root[data-mode="light"][data-owner-gold="true"] .mode-toggle{background:#fff!important;color:#34434b!important;border-color:#d9e1e5!important}
