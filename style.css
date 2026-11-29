@@ -1469,3 +1469,120 @@ html,body,body * ,body *::before,body *::after{
  html,body,body *,body *::before,body *::after{transition:none!important}
  :root.theme-switching .topbar,:root.theme-switching .panel,:root.theme-switching .mobile-nav,:root.theme-switching .composerwrap,:root.theme-switching .chathead,:root.theme-switching .chatlog,:root.theme-switching .messageform,:root.theme-switching .person,:root.theme-switching .bubble,:root.theme-switching .modal-card,:root.theme-switching .call-card{animation:none!important}
 }
+
+
+/* SEIF Messages cinematic entrance + neon depth */
+body{
+  background-image:
+    radial-gradient(ellipse at 14% 18%,rgba(0,208,255,.12),transparent 36%),
+    radial-gradient(ellipse at 86% 78%,rgba(105,72,255,.13),transparent 38%),
+    repeating-linear-gradient(0deg,rgba(112,205,255,.035) 0,rgba(112,205,255,.035) 1px,transparent 1px,transparent 42px),
+    repeating-linear-gradient(90deg,rgba(112,205,255,.035) 0,rgba(112,205,255,.035) 1px,transparent 1px,transparent 42px);
+  background-size: auto,auto,42px 42px,42px 42px;
+  animation:seifAmbientGrid 24s linear infinite;
+}
+@keyframes seifAmbientGrid{
+  0%{background-position:0 0,0 0,0 0,0 0}
+  100%{background-position:0 0,0 0,42px 42px,-42px 42px}
+}
+/* Two dark shutters reveal the app on first page load. */
+body::before,body::after{
+  content:"";
+  position:fixed;
+  left:0;right:0;
+  height:50.5vh;
+  z-index:99999;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 100%,rgba(0,204,255,.12),transparent 48%),
+    linear-gradient(145deg,#050910 0%,#091522 52%,#03060b 100%);
+  will-change:transform;
+  animation-duration:1.05s;
+  animation-timing-function:cubic-bezier(.76,0,.18,1);
+  animation-delay:.12s;
+  animation-fill-mode:forwards;
+}
+body::before{top:0;border-bottom:1px solid rgba(63,225,255,.22);animation-name:seifShutterTop}
+body::after{bottom:0;border-top:1px solid rgba(63,225,255,.22);animation-name:seifShutterBottom}
+@keyframes seifShutterTop{
+  0%{transform:translateY(0)}
+  68%{transform:translateY(-101%)}
+  100%{transform:translateY(-105%);visibility:hidden}
+}
+@keyframes seifShutterBottom{
+  0%{transform:translateY(0)}
+  68%{transform:translateY(101%)}
+  100%{transform:translateY(105%);visibility:hidden}
+}
+/* Subtle floating neon layers on interactive surfaces. */
+.panel,.topbar,.mobile-nav,.modal-card,.call-card,.incoming-call-card,.namecard,.download-card{
+  position:relative;
+  isolation:isolate;
+}
+.panel::before,.topbar::before,.mobile-nav::before,.modal-card::before,.call-card::before,.incoming-call-card::before,.namecard::before,.download-card::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  z-index:-1;
+  border-radius:inherit;
+  background:linear-gradient(125deg,rgba(38,224,255,.22),transparent 34%,rgba(133,91,255,.18) 72%,transparent);
+  opacity:0;
+  transform:translate(0,0) scale(.985);
+  transition:opacity .32s ease,transform .42s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+.panel:hover::before,.topbar:hover::before,.mobile-nav:hover::before,.modal-card:hover::before,.call-card:hover::before,.incoming-call-card:hover::before,.namecard:hover::before,.download-card:hover::before{
+  opacity:.9;
+  transform:translate(2px,-2px) scale(1);
+}
+button,.navitem,.person,.head-icon,.side-action,.download-action{
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background-color .3s ease,color .3s ease,border-color .3s ease;
+}
+button:hover,.navitem:hover,.person:hover,.head-icon:hover,.side-action:hover,.download-action:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 22px rgba(0,204,255,.13);
+}
+button:active,.navitem:active,.person:active,.head-icon:active,.side-action:active,.download-action:active{
+  transform:translateY(0) scale(.975);
+}
+.brand,.namebrand,.eyebrow,h1,h2{
+  animation:seifTextMaterialize .72s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes seifTextMaterialize{
+  from{opacity:0;transform:translateY(9px);filter:blur(5px)}
+  to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+.brand,.namebrand{
+  background-image:linear-gradient(105deg,currentColor 0%,#a8f5ff 38%,#fff 50%,#9b8cff 62%,currentColor 100%);
+  background-size:230% 100%;
+  background-clip:text;
+  -webkit-background-clip:text;
+  animation:seifTextMaterialize .72s ease both,seifTextSweep 5.5s ease-in-out 1s infinite;
+}
+@keyframes seifTextSweep{0%,65%,100%{background-position:100% 50%}35%{background-position:0 50%}}
+/* Glass-like morph for dialogs and floating surfaces. */
+.modal-overlay,.downloads-overlay,.nameoverlay{
+  backdrop-filter:blur(0);
+  -webkit-backdrop-filter:blur(0);
+  transition:backdrop-filter .35s ease,background-color .35s ease;
+}
+.modal-overlay:not([hidden]),.downloads-overlay:not([hidden]),.nameoverlay:not([hidden]){
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.modal-card,.call-card,.incoming-call-card,.namecard,.downloads-panel{
+  border:1px solid rgba(122,224,255,.2);
+  box-shadow:0 24px 80px rgba(0,0,0,.32),0 0 32px rgba(0,204,255,.07);
+  animation:seifGlassMorph .38s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes seifGlassMorph{
+  from{opacity:0;transform:translateY(12px) scale(.965);filter:blur(7px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  body{animation:none!important}
+  body::before,body::after{display:none!important;animation:none!important}
+  .brand,.namebrand,.eyebrow,h1,h2,.modal-card,.call-card,.incoming-call-card,.namecard,.downloads-panel{animation:none!important}
+  .panel::before,.topbar::before,.mobile-nav::before,.modal-card::before,.call-card::before,.incoming-call-card::before,.namecard::before,.download-card::before{transition:none!important}
+  button,.navitem,.person,.head-icon,.side-action,.download-action{transition:none!important}
+}
