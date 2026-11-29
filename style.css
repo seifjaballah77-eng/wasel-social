@@ -1384,3 +1384,30 @@ button,input,textarea,select,.toolbutton,.attach-button,.side-action,.head-icon,
   .topbar{width:calc(100% - 16px)}
   .panel,.sidebar,.chat{border-radius:23px}
 }
+
+
+/* Telegram-inspired circular theme reveal */
+@supports (view-transition-name:root){
+  html{view-transition-name:root}
+  ::view-transition-group(root){animation-duration:.62s}
+  ::view-transition-old(root){animation:none;z-index:0}
+  ::view-transition-new(root){
+    animation:seifTelegramThemeReveal .68s cubic-bezier(.2,.75,.2,1) both;
+    clip-path:circle(0 at var(--theme-origin-x,50%) var(--theme-origin-y,50%));
+  }
+  @keyframes seifTelegramThemeReveal{
+    from{clip-path:circle(0 at var(--theme-origin-x,50%) var(--theme-origin-y,50%))}
+    to{clip-path:circle(150vmax at var(--theme-origin-x,50%) var(--theme-origin-y,50%))}
+  }
+}
+#themeModeToggle .ui-icon{transform-origin:50% 50%}
+#themeModeToggle.theme-toggle-animating .ui-icon{animation:seifThemeIconSpin .62s cubic-bezier(.2,.8,.2,1)}
+@keyframes seifThemeIconSpin{
+  0%{transform:rotate(-90deg) scale(.55);opacity:.25}
+  65%{transform:rotate(18deg) scale(1.16);opacity:1}
+  100%{transform:rotate(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(root),::view-transition-new(root){animation:none!important}
+  #themeModeToggle.theme-toggle-animating .ui-icon{animation:none}
+}
