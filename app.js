@@ -25,7 +25,7 @@ async function loadPublicAppSettings(){
   [["الدعم الفني",links.support],["تيليجرام",links.telegram]].forEach(([label,url])=>{if(/^https:\/\//i.test(String(url||""))){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;banner.append(" · ",a);}});
  }catch(error){console.warn("Public app settings unavailable",error);}
 }
-function status(text,error=false){$("callStatus").textContent=text;$("callStatus").className="statusline"+(error?" error":"");}
+function status(text,error=false){const node=$("callStatus");node.textContent=text;node.className="statusline"+(error?" error":"");if(!error&&text){clearTimeout(status._clearTimer);status._clearTimer=setTimeout(()=>{if(node.textContent===text)node.textContent="";},3500);}}
 function currentName(){return localStorage.getItem(PROFILE_KEY)||"";}
 function isSeifOwnerView(){return window.seifIsOwner===true;}
 function canContact(id){return !((myId===DOTS_ACCOUNT_ID&&id===ROUA_ID)||(myId===ROUA_ID&&id===DOTS_ACCOUNT_ID));}
@@ -36,7 +36,8 @@ function addSeifCrown(parent){
 function contactRestrictionNotice(){status("تم حظر التواصل بين هذا الحساب وحساب roua في هذه الواجهة. يلزم أيضًا تفعيل قيد قاعدة البيانات.",true);}
 function currentPhoto(){return localStorage.getItem(PHOTO_KEY)||"";}
 function initials(name){return (name||"").trim().charAt(0)||"؟";}
-function timeLabel(value){return new Date(value).toLocaleTimeString("ar-TN",{hour:"2-digit",minute:"2-digit"});}
+function timeLabel(value){const time=new Date(value).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});return "\u2066"+time+"\u2069";}
+function messagePreviewText(message){if(!message)return "رسالة";if(message.deleted_at)return "تم حذف الرسالة";const body=String(message.body||"");if(body.startsWith(CALL_LOG_PREFIX)){const bits=body.split("|");const kind=bits[1]==="video"?"فيديو":"صوتية";const outcome=bits[2]==="completed"?"مكتملة":bits[2]==="missed"?"فائتة":bits[2]==="declined"?"مرفوضة":"غير مكتملة";return "مكالمة "+kind+" · "+outcome;}if(message.audio_data)return "رسالة صوتية";if(message.image_data)return body||"صورة";return body.trim()||"رسالة";}
 function escapeText(v){return String(v??"");}
 function setConnectionState(state){
  const node=$("connectionState");if(!node)return;
@@ -345,7 +346,7 @@ function renderPeople(){
   const top=document.createElement("span");top.className="person-topline";const strong=document.createElement("strong");strong.textContent=isSeif?"سيف":(p.display_name||"مستخدم")+(p.user_id===myId?" (أنت)":"");if(isSeif){strong.classList.add("seif-owner-name");}top.appendChild(strong);if(isSeif)addSeifCrown(top);if(p.is_verified){const verified=document.createElement("span");verified.className="seif-verified-badge";verified.textContent="✓";verified.title="حساب موثّق من إدارة Seif Messages";verified.setAttribute("aria-label",verified.title);top.appendChild(verified);}
   const last=lastMessagesByUser[p.user_id];if(last){const tm=document.createElement("small");tm.className="person-time";tm.textContent=timeLabel(last.created_at);top.appendChild(tm);}
   const preview=document.createElement("span");preview.className="person-preview";const previewText=document.createElement("span");previewText.className="person-preview-text";
-  if(last){previewText.textContent=last.deleted_at?"تم حذف الرسالة":last.image_data?(last.body?last.body:"صورة"):last.body||"رسالة";if(last.sender_id===myId){const ticks=document.createElement("span");ticks.className="person-ticks";ticks.textContent=last.read_at?"✓✓":last.delivered_at?"✓✓":"✓";ticks.title=last.read_at?"تمت القراءة":last.delivered_at?"تم التسليم":"تم الإرسال";preview.appendChild(ticks);}}
+  if(last){previewText.textContent=messagePreviewText(last);if(last.sender_id===myId){const ticks=document.createElement("span");ticks.className="person-ticks";ticks.textContent=last.read_at?"✓✓":last.delivered_at?"✓✓":"✓";ticks.title=last.read_at?"تمت القراءة":last.delivered_at?"تم التسليم":"تم الإرسال";preview.appendChild(ticks);}}
   else previewText.textContent=p.user_id===myId?"ملاحظاتي":"ابدأ محادثة جديدة";
   preview.appendChild(previewText);meta.append(top,preview);
   const small=document.createElement("small");small.className="personstatus";const dot=document.createElement("i");dot.className="dot "+(online?"online":"offline");dot.setAttribute("aria-label",online?"متصل":"غير متصل");dot.title=online?"متصل الآن":"غير متصل";const label=document.createElement("span");label.className=online?"online":"offline";label.textContent=p.user_id!==myId&&p.is_typing&&p.typing_to===myId?"يكتب الآن…":online?"متصل الآن":"غير متصل · آخر ظهور: "+timeLabel(p.last_seen);small.append(dot,label);meta.append(small);b.append(av,meta);
@@ -372,7 +373,7 @@ async function selectPerson(id){
 }
 function clearReply(){replyTo=null;$("replyPreview").hidden=true;$("replyPreviewText").textContent="";}
 function setReply(m){replyTo=m.id;$("replyPreview").hidden=false;$("replyPreviewText").textContent="رد على: "+(m.body||"صورة");$("messageText").focus();}
-async function loadMessages(){
+async function loadMessages(forceBottom=false){
  if(!selectedId)return;if(!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();return;}
  const rows=await api("wasel_chat_messages?select=id,room_id,sender_id,sender_name,recipient_id,body,image_data,audio_data,view_once,viewed_at,created_at,read_at,delivered_at,reply_to,reactions,deleted_at&room_id=eq."+ROOM+"&order=created_at.asc&limit=500");
  const oldIncoming=new Set(messages.filter(m=>m.sender_id===selectedId).map(m=>String(m.id)));
@@ -383,7 +384,7 @@ async function loadMessages(){
   const undelivered=incoming.filter(m=>!m.delivered_at);if(undelivered.length){const now=new Date().toISOString();try{await api("wasel_chat_messages?id=in.("+undelivered.map(m=>m.id).join(",")+")&recipient_id=eq."+encodeURIComponent(myId)+"&delivered_at=is.null",{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({delivered_at:now})});messages=messages.map(m=>undelivered.some(x=>x.id===m.id)?{...m,delivered_at:now}:m);}catch(e){console.warn("Delivery status unavailable",e);}}
   const unread=incoming.filter(m=>!m.read_at);if(unread.length){const now=new Date().toISOString();try{await api("wasel_chat_messages?id=in.("+unread.map(m=>m.id).join(",")+")&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null",{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({read_at:now})});messages=messages.map(m=>unread.some(x=>x.id===m.id)?{...m,read_at:now}:m);}catch(e){console.warn("Read receipts unavailable",e);}}
  }
- const sig=messages.map(m=>[m.id,m.read_at,m.delivered_at,m.deleted_at,JSON.stringify(m.reactions||{})].join(":")).join("|");if(sig!==lastSignature){lastSignature=sig;renderMessages();}
+ const sig=messages.map(m=>[m.id,m.read_at,m.delivered_at,m.deleted_at,JSON.stringify(m.reactions||{})].join(":")).join("|");if(sig!==lastSignature){lastSignature=sig;renderMessages(forceBottom);}
 }
 function appendFormattedText(root,text){
  const pattern=/\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g;let last=0,match;while((match=pattern.exec(text))){if(match.index>last)root.appendChild(document.createTextNode(text.slice(last,match.index)));const node=document.createElement(match[1]?"strong":match[2]?"em":"code");node.textContent=match[1]||match[2]||match[3];root.appendChild(node);last=pattern.lastIndex;}if(last<text.length)root.appendChild(document.createTextNode(text.slice(last)));
@@ -406,11 +407,10 @@ function createVoiceMessagePlayer(src){
  speed.addEventListener("click",()=>{const rates=[1,1.25,1.5,2];const i=rates.indexOf(audio.playbackRate);audio.playbackRate=rates[(i+1)%rates.length];speed.textContent=String(audio.playbackRate).replace(/\.0$/,"")+"×";});
  wrap.append(play,wave,time,speed,audio);return wrap;
 }
-function renderMessages(){
+function renderMessages(forceBottom=false){
  const log=$("chatLog");
  const wasNearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<72;
  const previousScrollTop=log.scrollTop;
- const inputFocused=document.activeElement===$("messageText");
  log.replaceChildren();
  if(!selectedId){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcomeicon">'+uiIcon("mail")+'</div><h3>ابدأ محادثتك</h3><p>ابحث عن صديقك واختره من القائمة. يجب أن يفتح هو أيضًا الموقع ويكتب اسمه.</p>';log.appendChild(w);return;}
  if(!messages.length&&!pendingForSelected().length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcomeicon">'+uiIcon("mail")+'</div><h3>لا توجد رسائل بعد</h3><p>ابدأ المحادثة برسالة ترسلها لصديقك.</p>';log.appendChild(w);}
@@ -453,7 +453,7 @@ function renderMessages(){
   const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";edit.addEventListener("click",()=>{const value=prompt("عدّل الرسالة قبل إرسالها:",item.body);if(value===null)return;if(!value.trim()){status("اكتب نصًا أو احذف الرسالة المعلّقة.",true);return;}const q=readPendingQueue().map(x=>x.id===item.id?{...x,body:value.trim()}:x);localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(q));renderMessages();updateOfflineBanner();});actions.appendChild(edit);
   const remove=document.createElement("button");remove.type="button";remove.textContent="حذف";remove.addEventListener("click",()=>{localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(readPendingQueue().filter(x=>x.id!==item.id)));updateOfflineBanner();renderMessages();status("حُذفت الرسالة المعلّقة من هذا الجهاز.");});actions.appendChild(remove);bubble.appendChild(actions);log.appendChild(bubble);
  }
- if(wasNearBottom&&!inputFocused){log.scrollTop=log.scrollHeight;}else{log.scrollTop=previousScrollTop;}
+ if(forceBottom||wasNearBottom){requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{if(forceBottom||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight;});});}else{log.scrollTop=previousScrollTop;}
  }
  async function toggleReaction(m,emoji){const old=m.reactions&&typeof m.reactions==="object"?{...m.reactions}:{};let ids=Array.isArray(old[emoji])?old[emoji].slice():[];ids=ids.includes(myId)?ids.filter(x=>x!==myId):[...ids,myId];if(ids.length)old[emoji]=ids;else delete old[emoji];try{await api("wasel_chat_messages?id=eq."+m.id+"&room_id=eq."+ROOM,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({reactions:old})});m.reactions=old;lastSignature="";renderMessages();}catch(e){status("تعذر حفظ التفاعل. تحقق من تشغيل schema.sql.",true);}}
 async function editMessage(m){
@@ -586,14 +586,14 @@ function updateOfflineBanner(){
 }
 function queueTextMessage(body,recipientId,quotedId){
  const queue=readPendingQueue();const item={id:crypto.randomUUID(),sender_id:myId,sender_name:currentName(),recipient_id:recipientId,body,reply_to:quotedId||null,created_at:new Date().toISOString(),pending:true};
- queue.push(item);localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(queue));updateOfflineBanner();if(selectedId===recipientId)renderMessages();return item;
+ queue.push(item);localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(queue));updateOfflineBanner();if(selectedId===recipientId)renderMessages(true);return item;
 }
 async function retryPendingMessage(id){
  const item=readPendingQueue().find(x=>x.id===id);if(!item)return;if(!canContact(item.recipient_id)){localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(readPendingQueue().filter(x=>x.id!==id)));updateOfflineBanner();contactRestrictionNotice();return;}
  if(!navigator.onLine){status("لا يوجد اتصال بالإنترنت بعد.",true);updateOfflineBanner();return;}
  try{
   await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({room_id:ROOM,sender_id:item.sender_id,sender_name:item.sender_name,recipient_id:item.recipient_id,body:item.body,image_data:null,reply_to:item.reply_to})});
-  localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(readPendingQueue().filter(x=>x.id!==id)));updateOfflineBanner();status("تم إرسال الرسالة المعلّقة.");if(selectedId===item.recipient_id)await loadMessages();renderMessages();
+  localStorage.setItem(PENDING_QUEUE_KEY,JSON.stringify(readPendingQueue().filter(x=>x.id!==id)));updateOfflineBanner();status("تم إرسال الرسالة المعلّقة.");if(selectedId===item.recipient_id)await loadMessages(true);renderMessages(true);
  }catch(e){status(e instanceof TypeError?"تعذر الاتصال بالخادم؛ بقيت الرسالة محفوظة محليًا.":"تعذّر إرسال الرسالة: "+e.message,true);updateOfflineBanner();}
 }
 async function retryAllPending(){for(const item of readPendingQueue()){if(!navigator.onLine)break;await retryPendingMessage(item.id);}}
@@ -608,12 +608,12 @@ async function sendText(){
  const field=$("messageText"),body=field.value.trim();if(!body||!selectedId||selectedId===myId)return;if(!canContact(selectedId)){contactRestrictionNotice();return;}
  const recipientId=selectedId,quotedId=replyTo;
  if(!navigator.onLine){queueTextMessage(body,recipientId,quotedId);field.value="";field.dispatchEvent(new Event("input",{bubbles:true}));clearReply();await setTyping(false);status("حُفظت الرسالة على هذا الجهاز وستحتاج إلى الإرسال عند عودة الإنترنت.");field.focus();return;}
- try{await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName(),recipient_id:recipientId,body,image_data:null,reply_to:quotedId})});field.value="";field.dispatchEvent(new Event("input",{bubbles:true}));clearReply();await setTyping(false);playSound();status("تم إرسال الرسالة.");await loadMessages();field.focus();}
+ try{await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName(),recipient_id:recipientId,body,image_data:null,reply_to:quotedId})});field.value="";field.dispatchEvent(new Event("input",{bubbles:true}));clearReply();await setTyping(false);playSound();await loadMessages(true);field.focus();}
  catch(e){if(e instanceof TypeError||!navigator.onLine){queueTextMessage(body,recipientId,quotedId);field.value="";field.dispatchEvent(new Event("input",{bubbles:true}));clearReply();status("انقطع الاتصال؛ حُفظت الرسالة محليًا لإعادة المحاولة.",true);}else status("تعذر إرسال الرسالة. شغّل schema.sql المحدّث في Supabase. "+e.message,true);}
 }
 async function sendImage(file){
  if(!file||!selectedId||selectedId===myId)return;if(!canContact(selectedId)){contactRestrictionNotice();return;}if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){status("اختر صورة JPG أو PNG أو WEBP أو GIF.",true);return;}if(file.size>350*1024){status("اختر صورة أصغر من 350KB حتى يمكن إرسالها.",true);return;}const viewOnce=confirm("هل تريد إرسال هذه الصورة للعرض مرة واحدة فقط؟\\nموافق = عرض مرة واحدة، إلغاء = صورة عادية.");
- const reader=new FileReader();reader.onload=async()=>{try{await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName(),recipient_id:selectedId,body:"",image_data:reader.result,view_once:viewOnce,reply_to:replyTo})});clearReply();status("تم إرسال الصورة.");await loadMessages();}catch(e){status("تعذر إرسال الصورة. شغّل schema.sql المحدّث في Supabase.",true);}};reader.onerror=()=>status("تعذر قراءة الصورة.",true);reader.readAsDataURL(file);
+ const reader=new FileReader();reader.onload=async()=>{try{await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName(),recipient_id:selectedId,body:"",image_data:reader.result,view_once:viewOnce,reply_to:replyTo})});clearReply();await loadMessages(true);}catch(e){status("تعذر إرسال الصورة. شغّل schema.sql المحدّث في Supabase.",true);}};reader.onerror=()=>status("تعذر قراءة الصورة.",true);reader.readAsDataURL(file);
 }
 async function setTyping(on){if(localStorage.getItem(GHOST_KEY)==="on"||!currentName()||!selectedId||selectedId===myId)return;try{await api("wasel_chat_people?user_id=eq."+encodeURIComponent(myId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({is_typing:on,typing_to:on?selectedId:null,last_seen:new Date().toISOString()})});}catch(e){}}
 function enableMobileSwipeNavigation(){let startX=0,startY=0;const chat=$("chatLog");chat.addEventListener("touchstart",e=>{if(!e.touches||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});chat.addEventListener("touchend",e=>{if(!e.changedTouches||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(window.matchMedia("(max-width: 620px)").matches&&document.body.classList.contains("mobile-chat-open")&&dx>100&&Math.abs(dy)<65){mobileBack();}},{passive:true});}enableMobileSwipeNavigation();
