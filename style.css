@@ -1825,3 +1825,6 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 .ringtone-status{min-height:1.2em;font-size:.84rem;color:var(--accent,#5489ff)}
 .ringtone-status.error{color:#d65b65}
 @media(max-width:480px){.ringtone-trim-grid{grid-template-columns:1fr 1fr}.ringtone-actions button{flex-basis:100%}}
+
+.ringtone-trim-grid input[type=range]{width:100%;margin:4px 0;accent-color:var(--neon-cyan,#39f5ff);cursor:pointer}
+.ringtone-trim-grid input[type=number]{font-variant-numeric:tabular-nums}
