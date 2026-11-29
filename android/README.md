@@ -1,25 +1,36 @@
-# Seif Messages — Android offline foundation
+# Seif Messages — Android app
 
-This folder contains the native Android companion app. Its home screen always shows two independent choices:
-- **Internet:** opens the hosted Seif Messages web app. This works for contacts in other countries when both sides have internet access.
-- **Bluetooth / nearby:** starts nearby-device discovery when the user chooses it, whether internet is available or not.
+The Android app has two separate connection modes:
 
-The nearby connection is implemented with Google Nearby Connections using a point-to-point strategy. The library may select an available local transport (Bluetooth/BLE or local Wi-Fi) and does not require an internet router for nearby peers.
+1. **Internet chat** — opens the hosted Seif Messages web app. Both users need internet access.
+2. **Direct Bluetooth** — native Android-to-Android messaging and experimental voice calls using Bluetooth Classic RFCOMM. It does not use Nearby Connections and does not require an internet connection after the phones are paired.
+
+## Bluetooth setup
+
+1. On both Android phones, open Android Settings → Bluetooth and pair the two phones.
+2. Keep both phones nearby with Bluetooth enabled.
+3. Open Seif Messages on both phones and tap **تشغيل استقبال Bluetooth**.
+4. On one phone, tap **تحديث قائمة الأجهزة المقترنة**, then choose the other phone.
+5. When the status says connected, exchange text messages. Start a voice call from the connected phone; the other phone can accept or reject it.
+
+The receiver must keep the app open while waiting for an incoming Bluetooth connection. The phones must be paired in Android settings first. This is a direct, one-to-one Bluetooth Classic link, not a background messaging service.
+
+## Bluetooth headset versus phone-to-phone Bluetooth
+
+The **سماعة Bluetooth** control inside the internet chat only changes the audio output of an internet call to a connected Bluetooth headset. It does not connect two phones to each other. Phone-to-phone offline chat is in the native app's Bluetooth section.
 
 ## Build
 
-Open the `android` folder in Android Studio (JDK 17; Android SDK 35), allow Gradle sync, then build a debug APK from **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+- JDK 17
+- Android SDK 35
+- Gradle 8.9
+- Build command: `gradle --no-daemon assembleDebug` from this folder.
 
-## Current implementation status
+GitHub Actions builds `android/app/build/outputs/apk/debug/app-debug.apk` after changes under `android/**` and publishes it to the rolling `android-latest` GitHub Release.
 
-- Native Android project scaffold: added.
-- Always-visible Internet and Bluetooth/nearby choices: added.
-- Runtime permissions for nearby devices: added.
-- Nearby advertising/discovery with a single deterministic connection initiator: implemented.
-- Runtime microphone permission and incoming-call accept/reject controls: implemented.
-- Experimental two-way 16 kHz PCM voice streaming over Nearby stream payloads: implemented; requires testing on two physical Android phones.
-- Offline video calling is not implemented. Nearby selects Bluetooth/BLE or local Wi-Fi depending on device support; Bluetooth-only latency and bandwidth vary.
+## Current limitations
 
-The browser/PWA cannot transparently use Android Nearby Connections APIs. Offline calling must be implemented in this native app, including audio/video capture, encoding, transport, and playback. Bluetooth-only bandwidth is not a dependable video transport; Nearby Connections can select a local Wi-Fi transport when available. When only Bluetooth is available, audio should be prioritized and video should only be enabled when the negotiated transport can sustain it.
-
-No APK is attached or claimed to be built by this repository change.
+- Direct Bluetooth text messaging is implemented for paired Android phones.
+- Voice calling is experimental PCM audio over the Bluetooth socket and must be tested on two physical phones for microphone permission, latency, echo, and call stability.
+- Video calling over Bluetooth is not implemented.
+- This is a debug APK build, not a Play Store-signed production release.
