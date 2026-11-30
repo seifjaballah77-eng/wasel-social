@@ -361,9 +361,15 @@ async function savePresence(){
 async function loadPeople(){
  people=await api("wasel_chat_people?select=user_id,display_name,last_seen,room_id,avatar_data,is_typing,typing_to,is_verified,badge_type,is_hidden&room_id=eq."+ROOM+"&order=last_seen.desc&limit=300");if(!window.seifIsOwner){const hiddenForMe=new Set(window.seifHiddenFromViewer||[]);people=people.filter(p=>(!p.is_hidden||p.user_id===myId)&&(!hiddenForMe.has(p.user_id)||p.user_id===myId));}if(selectedId&&selectedId!==myId&&!window.seifIsOwner&&!people.some(p=>p.user_id===selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();}if(myId===DOTS_ACCOUNT_ID||myId===ROUA_ID)people=people.filter(p=>!((myId===DOTS_ACCOUNT_ID&&p.user_id===ROUA_ID)||(myId===ROUA_ID&&p.user_id===DOTS_ACCOUNT_ID)));
  try{const recent=await api("wasel_chat_messages?select=id,sender_id,recipient_id,body,image_data,created_at,read_at,delivered_at,deleted_at,room_id&room_id=eq."+ROOM+"&order=created_at.desc&limit=1000");lastMessagesByUser={};for(const m of recent){const other=m.sender_id===myId?m.recipient_id:m.sender_id;if(!other||other===myId||lastMessagesByUser[other])continue;lastMessagesByUser[other]=m;}}catch(e){console.warn("Last-message previews unavailable",e);lastMessagesByUser={};}
- const unread=await api("wasel_chat_messages?select=id,sender_id&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null&deleted_at=is.null&room_id=eq."+ROOM+"&limit=1000");
- unreadCounts={};for(const m of unread)unreadCounts[m.sender_id]=(unreadCounts[m.sender_id]||0)+1;
+ // Render the people list before loading optional unread counters. A message-query
+ // failure must never make the entire people directory disappear.
+ unreadCounts={};
  renderPeople();updateChatSubtitle();
+ try{
+  const unread=await api("wasel_chat_messages?select=id,sender_id&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null&deleted_at=is.null&room_id=eq."+ROOM+"&limit=1000");
+  unreadCounts={};for(const m of unread)unreadCounts[m.sender_id]=(unreadCounts[m.sender_id]||0)+1;
+  renderPeople();
+ }catch(error){console.warn("Unread counters unavailable; keeping people list visible",error);}
 }
 function renderPeople(){
  const root=$("people");root.replaceChildren();const query=$("peopleSearch").value.trim().toLocaleLowerCase(),now=Date.now(),favorites=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]"),onlyFavorites=$("favoritesToggle")?.getAttribute("aria-pressed")==="true";
