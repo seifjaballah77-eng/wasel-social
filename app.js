@@ -1101,7 +1101,7 @@ const currentGoldDeviceId=ownerGoldDeviceId();let activeGoldDeviceId=registeredG
   modal=document.createElement("div");modal.id="ownerAccountPreview";modal.className="owner-preview-overlay";
   const card=document.createElement("section");card.className="owner-preview-card";card.dir="rtl";
   const head=document.createElement("header");const title=document.createElement("h3");title.textContent="معاينة حساب: "+(item.display_name||"مستخدم");const close=document.createElement("button");close.type="button";close.textContent="إغلاق";close.addEventListener("click",()=>modal.remove());head.append(title,close);
-  const note=document.createElement("p");note.className="owner-preview-note";note.textContent="وضع قراءة فقط — لا يتم الدخول بهوية المستخدم ولا يمكن إرسال رسائل أو تغيير بياناته.";
+  const note=document.createElement("p");note.className="owner-preview-note";note.textContent="وضع قراءة فقط — لا يتم الدخول بهوية المستخدم ولا يمكن إرسال رسائل أو تغيير بياناته. كل معاينة للرسائل أو البلاغات تُسجّل في سجل المالك.";
   const meta=document.createElement("div");meta.className="owner-preview-meta";meta.textContent="المعرّف: "+item.user_id+" · آخر ظهور: "+(item.last_seen?lastSeenLabel(item.last_seen):"غير معروف")+" · "+(item.is_hidden?"مخفي عن الجميع":"ظاهر للجميع");
   const list=document.createElement("div");list.className="owner-preview-messages";list.textContent="جارٍ تحميل الرسائل…";
   card.append(head,note,meta,list);modal.append(card);document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
