@@ -20,6 +20,8 @@ Deno.serve(async(req:Request)=>{
   const since=new Date(Date.now()-24*60*60*1000).toISOString();
   const {count}=await adminDb.from("wasel_user_reports").select("id",{count:"exact",head:true}).eq("reporter_id",userId).eq("reported_user_id",target).gte("created_at",since);
   if((count||0)>=3)return json({error:"وصلت إلى الحد اليومي للبلاغات على هذا المستخدم."},429);
+  const {count:dailyCount}=await adminDb.from("wasel_user_reports").select("id",{count:"exact",head:true}).eq("reporter_id",userId).gte("created_at",since);
+  if((dailyCount||0)>=10)return json({error:"وصلت إلى الحد اليومي لإرسال البلاغات. إذا كانت هناك حالة طارئة تواصل مع الدعم مباشرة."},429);
   const {error}=await adminDb.from("wasel_user_reports").insert({reporter_id:userId,reported_user_id:target,reason,details:details||null});
   if(error)return json({error:"تعذر إرسال البلاغ."},500);
   return json({ok:true});
