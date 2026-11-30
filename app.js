@@ -10,7 +10,7 @@ let myId = localStorage.getItem(ID_KEY) || crypto.randomUUID();
 localStorage.setItem(ID_KEY,myId);
 let lastMessagesByUser={},people=[],selectedId=localStorage.getItem(SELECTED_KEY)||null,messages=[],unreadCounts={},lastSignature="",polling=false,replyTo=null,typingTimer=null,lastIncomingId=0,notifiedIds=new Set(),messageSearchTerm="";
 const animatedMessageIds=new Set();
-const headers={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
+const headers={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};
 const MODERATION_URL = SUPABASE_URL + "/functions/v1/wasel-moderation";
 const OWNER_GOLD_DEVICE_KEY = "seif-owner-gold-device-id-v1";
 let moderationCache = null, moderationCheckedAt = 0, moderationOverlay = null;
