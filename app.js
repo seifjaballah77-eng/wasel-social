@@ -357,7 +357,7 @@ async function savePresence(){
  await api("wasel_chat_people?on_conflict=user_id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(presence)});
 }
 async function loadPeople(){
- people=await api("wasel_chat_people?select=user_id,display_name,last_seen,room_id,avatar_data,is_typing,typing_to,is_verified,badge_type&room_id=eq."+ROOM+"&order=last_seen.desc&limit=300");if(myId===DOTS_ACCOUNT_ID||myId===ROUA_ID)people=people.filter(p=>!((myId===DOTS_ACCOUNT_ID&&p.user_id===ROUA_ID)||(myId===ROUA_ID&&p.user_id===DOTS_ACCOUNT_ID)));
+ people=await api("wasel_chat_people?select=user_id,display_name,last_seen,room_id,avatar_data,is_typing,typing_to,is_verified,badge_type,is_hidden&room_id=eq."+ROOM+"&order=last_seen.desc&limit=300");if(!window.seifIsOwner)people=people.filter(p=>!p.is_hidden||p.user_id===myId);if(myId===DOTS_ACCOUNT_ID||myId===ROUA_ID)people=people.filter(p=>!((myId===DOTS_ACCOUNT_ID&&p.user_id===ROUA_ID)||(myId===ROUA_ID&&p.user_id===DOTS_ACCOUNT_ID)));
  try{const recent=await api("wasel_chat_messages?select=id,sender_id,recipient_id,body,image_data,created_at,read_at,delivered_at,deleted_at,room_id&room_id=eq."+ROOM+"&order=created_at.desc&limit=1000");lastMessagesByUser={};for(const m of recent){const other=m.sender_id===myId?m.recipient_id:m.sender_id;if(!other||other===myId||lastMessagesByUser[other])continue;lastMessagesByUser[other]=m;}}catch(e){console.warn("Last-message previews unavailable",e);lastMessagesByUser={};}
  const unread=await api("wasel_chat_messages?select=id,sender_id&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null&deleted_at=is.null&room_id=eq."+ROOM+"&limit=1000");
  unreadCounts={};for(const m of unread)unreadCounts[m.sender_id]=(unreadCounts[m.sender_id]||0)+1;
@@ -1079,7 +1079,7 @@ function installFloatingActions(){
 
 
 function ownerGoldDeviceId(){let id=localStorage.getItem(OWNER_GOLD_DEVICE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(OWNER_GOLD_DEVICE_KEY,id);}return id;}
-function applyOwnerGoldStyle(enabled){const existing=document.getElementById("seifOwnerGoldStyles");if(!enabled){existing?.remove();document.documentElement.removeAttribute("data-owner-gold");return;}document.documentElement.setAttribute("data-owner-gold","true");if(!existing){const link=document.createElement("link");link.id="seifOwnerGoldStyles";link.rel="stylesheet";link.href="./owner-gold.css?v=4";document.head.appendChild(link);}}
+function applyOwnerGoldStyle(enabled){const existing=document.getElementById("seifOwnerGoldStyles");if(!enabled){existing?.remove();document.documentElement.removeAttribute("data-owner-gold");return;}document.documentElement.setAttribute("data-owner-gold","true");if(!existing){const link=document.createElement("link");link.id="seifOwnerGoldStyles";link.rel="stylesheet";link.href="./owner-gold.css?v=5";document.head.appendChild(link);}}
 function syncOwnerGoldButton(button,registeredDeviceId,currentDeviceId){const active=registeredDeviceId===currentDeviceId;button.textContent=active?"إيقاف المظهر الذهبي عن هذا الجهاز":registeredDeviceId?"نقل المظهر الذهبي إلى هذا الجهاز":"تفعيل المظهر الذهبي على هذا الجهاز";button.setAttribute("aria-pressed",String(active));}
 function createOwnerPanel(registeredGoldDeviceId=null){
  window.seifIsOwner=true;
@@ -1094,6 +1094,21 @@ const currentGoldDeviceId=ownerGoldDeviceId();let activeGoldDeviceId=registeredG
  const goldNote=document.createElement("small");goldNote.className="admin-gold-note";goldNote.textContent="المظهر الذهبي مرتبط بجهاز واحد فقط. عند نقله إلى جهاز آخر يتوقف تلقائيًا على الجهاز السابق.";goldButton.after(goldNote);
  goldButton.addEventListener("click",async()=>{goldButton.disabled=true;try{const nextDeviceId=activeGoldDeviceId===currentGoldDeviceId?null:currentGoldDeviceId;const result=await seifOwnerClient.from("seif_admin_roles").update({gold_device_id:nextDeviceId}).eq("user_id","4ce247c3-6439-40b4-8de7-0130895f3e01").select("gold_device_id").maybeSingle();if(result.error)throw result.error;if(!result.data)throw new Error("لم يتم تحديث جهاز المظهر الذهبي.");activeGoldDeviceId=result.data.gold_device_id||null;applyOwnerGoldStyle(activeGoldDeviceId===currentGoldDeviceId);syncOwnerGoldButton(goldButton,activeGoldDeviceId,currentGoldDeviceId);window.seifModerationAction("gold_device_update","4ce247c3-6439-40b4-8de7-0130895f3e01",{device_action:activeGoldDeviceId===currentGoldDeviceId?"registered":"cleared"}).catch(()=>{});status(activeGoldDeviceId===currentGoldDeviceId?"تم تخصيص المظهر الذهبي لهذا الجهاز وحده.":"تم إيقاف المظهر الذهبي عن هذا الجهاز.");}catch(error){alert("تعذر تحديث جهاز المظهر الذهبي: "+(error.message||"خطأ غير معروف"));}finally{goldButton.disabled=false;}});
  if(!window.__seifGoldDeviceSync){window.__seifGoldDeviceSync=setInterval(async()=>{try{const result=await seifOwnerClient.from("seif_admin_roles").select("gold_device_id").eq("user_id","4ce247c3-6439-40b4-8de7-0130895f3e01").maybeSingle();if(!result.error){activeGoldDeviceId=result.data?.gold_device_id||null;applyOwnerGoldStyle(activeGoldDeviceId===currentGoldDeviceId);syncOwnerGoldButton(goldButton,activeGoldDeviceId,currentGoldDeviceId);}}catch(error){console.warn("Gold device sync failed",error);}},15000);}
+ function openOwnerAccountPreview(item){
+  let modal=document.getElementById("ownerAccountPreview");if(modal)modal.remove();
+  modal=document.createElement("div");modal.id="ownerAccountPreview";modal.className="owner-preview-overlay";
+  const card=document.createElement("section");card.className="owner-preview-card";card.dir="rtl";
+  const head=document.createElement("header");const title=document.createElement("h3");title.textContent="معاينة حساب: "+(item.display_name||"مستخدم");const close=document.createElement("button");close.type="button";close.textContent="إغلاق";close.addEventListener("click",()=>modal.remove());head.append(title,close);
+  const note=document.createElement("p");note.className="owner-preview-note";note.textContent="وضع قراءة فقط — لا يتم الدخول بهوية المستخدم ولا يمكن إرسال رسائل أو تغيير بياناته.";
+  const meta=document.createElement("div");meta.className="owner-preview-meta";meta.textContent="المعرّف: "+item.user_id+" · آخر ظهور: "+(item.last_seen?lastSeenLabel(item.last_seen):"غير معروف")+" · "+(item.is_hidden?"مخفي عن الجميع":"ظاهر للجميع");
+  const list=document.createElement("div");list.className="owner-preview-messages";list.textContent="جارٍ تحميل الرسائل…";
+  card.append(head,note,meta,list);modal.append(card);document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
+  (async()=>{try{
+   const rows=await api("wasel_chat_messages?select=id,sender_id,sender_name,recipient_id,body,created_at,image_data,audio_data,room_id&room_id=eq."+ROOM+"&or=(sender_id.eq."+encodeURIComponent(item.user_id)+",recipient_id.eq."+encodeURIComponent(item.user_id)+")&order=created_at.desc&limit=200");
+   list.replaceChildren();if(!rows.length){list.textContent="لا توجد رسائل محفوظة لهذا الحساب.";return;}
+   rows.reverse().forEach(m=>{const line=document.createElement("article");line.className="owner-preview-message";const who=document.createElement("strong");who.textContent=m.sender_id===item.user_id?"من الحساب":"إلى الحساب";const body=document.createElement("p");body.textContent=m.body||(m.image_data?"[رسالة تحتوي صورة]":m.audio_data?"[رسالة صوتية]":"[مرفق]");const time=document.createElement("small");time.textContent=new Date(m.created_at).toLocaleString("ar-TN");line.append(who,body,time);list.append(line);});
+  }catch(error){list.textContent=error.message||"تعذر تحميل سجل الرسائل.";}})();
+ }
  const suspendButton=overlay.querySelector("#ownerSuspendUser");
  suspendButton.addEventListener("click",async()=>{
   let targetId=overlay.querySelector("#ownerTargetUserId").value.trim();
@@ -1158,7 +1173,7 @@ const currentGoldDeviceId=ownerGoldDeviceId();let activeGoldDeviceId=registeredG
      const card=document.createElement("article");card.className="admin-case";
      const head=document.createElement("div");head.className="admin-case-top";
      const name=document.createElement("strong");name.textContent=item.display_name||"مستخدم";
-     const state=document.createElement("span");state.className="admin-status "+(item.is_verified?"active":"");state.textContent=item.is_verified?(item.badge_type==="gold"?"✦ توثيق ذهبي":"✓ توثيق أزرق"):"غير موثّق";head.append(name,state);card.append(head);
+     const state=document.createElement("span");state.className="admin-status "+(item.is_verified?"active":"");state.textContent=item.is_hidden?"مخفي عن الجميع":item.is_verified?(item.badge_type==="gold"?"✦ توثيق ذهبي":"✓ توثيق أزرق"):"غير موثّق";head.append(name,state);card.append(head);
      const seen=document.createElement("small");seen.textContent="آخر ظهور: "+(item.last_seen?lastSeenLabel(item.last_seen):"غير معروف");card.append(seen);
      const actions=document.createElement("div");actions.className="admin-report-actions";
      const verify=document.createElement("button");verify.type="button";verify.textContent=item.is_verified?"إزالة شارة التوثيق":"توثيق الحساب ✓";
@@ -1167,7 +1182,10 @@ const currentGoldDeviceId=ownerGoldDeviceId();let activeGoldDeviceId=registeredG
      suspend.addEventListener("click",async()=>{const reason=prompt("سبب الحظر:","مخالفة شروط الاستخدام");if(reason===null)return;const hours=prompt("مدة الحظر بالساعات. اكتب 0 للحظر الدائم:","24");if(hours===null)return;const n=Number(hours);if(!Number.isFinite(n)||n<0||n>8760){alert("أدخل عدد ساعات من 0 إلى 8760.");return;}if(!confirm("تأكيد حظر "+(item.display_name||"هذا المستخدم")+"؟"))return;suspend.disabled=true;try{await window.seifModerationAction("suspend",item.user_id,{display_name:item.display_name,reason,duration_hours:n});await loadAdminCases();await loadAdminTab("users");}catch(e){alert(e.message);suspend.disabled=false;}});
      const remove=document.createElement("button");remove.type="button";remove.textContent="حذف الحساب نهائيًا";remove.className="admin-danger-button";
      remove.addEventListener("click",async()=>{const confirmation=prompt("حذف حساب "+(item.display_name||"هذا المستخدم")+" نهائيًا؟\nاكتب حذف للتأكيد:");if(confirmation!=="حذف")return;if(!confirm("سيتم حذف ملف الحساب وجميع رسائله وسجل تعليقاته. لا يمكن التراجع. هل تتابع؟"))return;remove.disabled=true;try{await window.seifModerationAction("delete_account",item.user_id,{display_name:item.display_name});await loadAdminTab("users");await loadAdminCases();status("تم حذف الحساب وبيانات محادثاته.");}catch(e){alert(e.message||"تعذر حذف الحساب.");remove.disabled=false;}});
-     actions.append(verify,suspend,remove);card.append(actions);root.append(card);
+     const visibility=document.createElement("button");visibility.type="button";visibility.textContent=item.is_hidden?"إظهار للجميع":"إخفاء عن الجميع";visibility.className="admin-visibility-button";
+     visibility.addEventListener("click",async()=>{visibility.disabled=true;try{const next=!item.is_hidden;await window.seifModerationAction("visibility_update",item.user_id,{hidden:next});await loadPeople();await loadAdminTab("users");status(next?"تم إخفاء المستخدم عن الجميع.":"أصبح المستخدم ظاهرًا للجميع.");}catch(e){alert(e.message||"تعذر تغيير ظهور المستخدم.");visibility.disabled=false;}});
+     const preview=document.createElement("button");preview.type="button";preview.textContent="معاينة الحساب";preview.className="admin-preview-button";preview.addEventListener("click",()=>openOwnerAccountPreview(item));
+     actions.append(verify,suspend,remove,visibility,preview);card.append(actions);root.append(card);
     });
    }else if(tab==="security"){
     root.replaceChildren();const h=document.createElement("strong");h.textContent="فحص حالة التشفير";root.append(h);
