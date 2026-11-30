@@ -30,7 +30,7 @@ async function loadPublicAppSettings(){
 function status(text,error=false){const node=$("callStatus");node.textContent=text;node.className="statusline"+(error?" error":"");if(!error&&text){clearTimeout(status._clearTimer);status._clearTimer=setTimeout(()=>{if(node.textContent===text)node.textContent="";},3500);}}
 function currentName(){return localStorage.getItem(PROFILE_KEY)||"";}
 function isSeifOwnerView(){return window.seifIsOwner===true;}
-function canContact(id){return !((myId===DOTS_ACCOUNT_ID&&id===ROUA_ID)||(myId===ROUA_ID&&id===DOTS_ACCOUNT_ID));}
+function canContact(id){const hiddenForMe=new Set(window.seifHiddenFromViewer||[]);return !hiddenForMe.has(id)&&!((myId===DOTS_ACCOUNT_ID&&id===ROUA_ID)||(myId===ROUA_ID&&id===DOTS_ACCOUNT_ID));}
 function addSeifCrown(parent){
  const crown=document.createElement("span");crown.className="seif-owner-crown";crown.textContent="♛";crown.title="الحساب الرسمي لسيف";crown.setAttribute("aria-label","الحساب الرسمي لسيف");parent.appendChild(crown);return crown;
 }
