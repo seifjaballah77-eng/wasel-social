@@ -86,3 +86,17 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(199,151,62,.12),transpare
 .namecard,.app-lock-overlay .modal-card{background:linear-gradient(145deg,rgba(28,23,15,.96),rgba(10,9,8,.94))!important;border:1px solid rgba(216,177,99,.28)!important;box-shadow:0 0 42px rgba(222,178,86,.09),0 25px 85px rgba(0,0,0,.56),inset 0 1px rgba(255,239,195,.06)!important;color:#fff3d2!important}
 .namecard h2,.app-lock-overlay .modal-card h2{color:#fff3d2!important}.namecard p,.app-lock-overlay .modal-card>p{color:#c5b48f!important}.namecard label,.app-lock-overlay .modal-card>label{color:#e6d4ad!important}.namecard input,.app-lock-overlay .modal-card input{background:rgba(9,8,6,.78)!important;border-color:rgba(183,143,68,.32)!important;color:#fff3d2!important}.namecard input:hover,.app-lock-overlay .modal-card input:hover{border-color:rgba(223,184,105,.6)!important;background:rgba(12,10,7,.95)!important}.namecard input:focus,.app-lock-overlay .modal-card input:focus{border-color:#e6bd67!important;box-shadow:inset 0 1px 4px rgba(230,189,103,.1),0 0 0 3px rgba(230,189,103,.13),0 0 19px rgba(230,189,103,.14)!important}.namecard input::placeholder,.app-lock-overlay .modal-card input::placeholder{color:#a89878!important}.namecard button,.app-lock-overlay .modal-card .primary-button{background:linear-gradient(125deg,#f0d995,#c18b36 58%,#76501e)!important;color:#211706!important;border-color:rgba(245,218,157,.3)!important;box-shadow:0 8px 23px rgba(193,139,54,.2)!important}.namecard button:hover,.app-lock-overlay .modal-card .primary-button:hover{box-shadow:0 12px 28px rgba(193,139,54,.3)!important}.app-lock-password-wrap .app-lock-reveal{background:rgba(230,189,103,.09);border-color:rgba(230,189,103,.25);color:#f1d18c}.app-lock-password-wrap .app-lock-reveal:hover{background:rgba(230,189,103,.17);border-color:rgba(230,189,103,.5)}.namecard small{color:#a89a7e!important}
 :root[data-mode="light"] .nameoverlay,:root[data-mode="light"] .app-lock-overlay{background:rgba(5,10,18,.76)!important}:root[data-mode="light"] .namecard,:root[data-mode="light"] .app-lock-overlay .modal-card{background:linear-gradient(145deg,rgba(28,23,15,.96),rgba(10,9,8,.94))!important;color:#fff3d2!important}
+
+
+/* Owner settings controls */
+.admin-owner-settings{display:grid;gap:12px;padding:14px;margin:10px 0 14px;border:1px solid #b78d43;border-radius:16px;background:linear-gradient(145deg,#21190f,#12100c);color:#f2dfb5}
+.admin-owner-settings h4{margin:0 0 3px;font-size:15px;color:#f2d58c}
+.admin-owner-settings>label:not(.admin-setting-toggle){display:grid;gap:7px;font-size:12px;font-weight:700}
+.admin-owner-settings textarea,.admin-owner-settings input[type=url]{width:100%;box-sizing:border-box;border:1px solid #725b36;border-radius:10px;padding:10px;background:#100e0a;color:#fff;font:inherit}
+.admin-owner-settings textarea{min-height:84px;resize:vertical}
+.admin-setting-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid #6c5736;border-radius:12px;background:#ffffff08}
+.admin-setting-toggle span{display:grid;gap:4px}
+.admin-setting-toggle strong{font-size:12px}
+.admin-setting-toggle small{font-size:10px;color:#b8a681;line-height:1.5}
+.admin-setting-toggle input{width:18px;height:18px;accent-color:#d9ad59;flex:0 0 auto}
+.admin-owner-settings button{border:1px solid #d2ad68;border-radius:10px;padding:10px 14px;background:linear-gradient(135deg,#f0d995,#b98434);color:#211706;font:inherit;font-weight:800;cursor:pointer}
