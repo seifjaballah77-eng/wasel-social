@@ -2384,3 +2384,102 @@ body:not(.dark-mode) .time-capsule-card{background:radial-gradient(ellipse at 5%
 @media(prefers-reduced-motion:reduce){
  .admin-user-tools button,.admin-gold-toggle{transition:none!important}
 }
+
+
+/* SEIF Messages — refined purple / ivory / gold entry card (visual only) */
+#nameSetup.nameoverlay{
+  z-index:100000!important;
+  display:grid;place-items:center;
+  padding:clamp(14px,4vw,30px);
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(170,126,255,.24),transparent 38%),
+    radial-gradient(ellipse at 88% 82%,rgba(213,177,104,.16),transparent 34%),
+    rgba(18,13,36,.88)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(125%)!important;
+  backdrop-filter:blur(16px) saturate(125%)!important;
+}
+#nameSetup.nameoverlay[hidden]{display:none!important}
+#nameSetup .namecard{
+  position:relative;isolation:isolate;
+  width:min(100%,440px);max-height:calc(100dvh - 32px);
+  overflow:auto;box-sizing:border-box;
+  gap:15px;padding:clamp(25px,5vw,38px);
+  border:1px solid rgba(185,151,229,.34);
+  border-radius:28px;
+  background:linear-gradient(155deg,#fff 0%,#fbf9ff 68%,#f5efff 100%);
+  box-shadow:0 32px 100px rgba(5,2,18,.48),0 0 0 5px rgba(255,255,255,.035);
+  animation:seifEntryReveal .62s cubic-bezier(.2,.75,.25,1) both;
+  transition:transform .6s ease-in-out,box-shadow .35s ease,border-color .35s ease;
+}
+#nameSetup .namecard:before{
+  content:"";position:absolute;z-index:-1;inset:0 0 auto;height:6px;
+  border-radius:28px 28px 0 0;
+  background:linear-gradient(90deg,#4b2879 0%,#8a5ac0 48%,#d6b36d 100%);
+}
+#nameSetup .namebrand{
+  width:58px;height:58px;border-radius:19px;
+  background:linear-gradient(145deg,#56317f,#291744)!important;
+  color:#f6e5b4!important;font-size:27px;
+  border:1px solid rgba(208,177,112,.65);
+  box-shadow:0 9px 22px rgba(66,37,103,.2),inset 0 1px rgba(255,255,255,.18);
+}
+#nameSetup .eyebrow{
+  color:#98743b;font-size:10px;font-weight:800;
+  letter-spacing:1.4px;text-transform:uppercase;
+}
+#nameSetup .namecard h2{
+  color:#2d1d43;font-size:clamp(21px,4vw,25px);
+  line-height:1.45;letter-spacing:-.35px;
+}
+#nameSetup .namecard p{
+  color:#766b83;font-size:13px;line-height:1.9;
+}
+#nameSetup .namecard label{
+  margin-top:3px;color:#49345f;font-size:12px;font-weight:800;
+}
+#nameSetup .namecard input{
+  box-sizing:border-box;width:100%;min-height:49px;
+  padding:13px 15px;border:1px solid #e3dbea;border-radius:14px;
+  background:#fff;color:#2b2038;font:inherit;font-size:14px;
+  transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease;
+}
+#nameSetup .namecard input::placeholder{color:#b2a9bb}
+#nameSetup .namecard input:focus{
+  outline:none;border-color:#8a63b1;
+  box-shadow:0 0 0 4px rgba(111,68,151,.12),0 5px 16px rgba(72,40,102,.06);
+  transform:translateY(-1px);
+}
+#nameSetup .namecard button{
+  min-height:49px;margin-top:3px;padding:13px 18px;
+  border:1px solid rgba(226,197,133,.5);border-radius:15px;
+  background:linear-gradient(110deg,#38204f,#563276 58%,#68418a);
+  color:#fff;font:inherit;font-size:13px;font-weight:850;
+  letter-spacing:.35px;cursor:pointer;
+  box-shadow:0 9px 22px rgba(58,32,81,.2);
+  transition:transform .22s ease,box-shadow .25s ease,filter .25s ease;
+}
+#nameSetup .namecard button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 13px 27px rgba(58,32,81,.27),0 0 0 2px rgba(211,179,112,.18);
+  filter:brightness(1.08);
+}
+#nameSetup .namecard button:active{transform:translateY(1px) scale(.99);box-shadow:0 4px 12px rgba(58,32,81,.18)}
+#nameSetup .namecard button:focus-visible{outline:3px solid #d6b36d;outline-offset:3px}
+#nameSetup .namecard small{
+  color:#988ca3;font-size:10px;line-height:1.8;
+}
+#nameSetup .nameerror{color:#b42336!important}
+@keyframes seifEntryReveal{
+  from{opacity:0;transform:translateX(26px) translateY(12px) scale(.985);filter:blur(5px)}
+  to{opacity:1;transform:translateX(0) translateY(0) scale(1);filter:blur(0)}
+}
+@media(max-width:480px){
+  #nameSetup.nameoverlay{padding:12px}
+  #nameSetup .namecard{width:100%;padding:26px 21px;border-radius:23px;gap:13px}
+  #nameSetup .namecard:before{border-radius:23px 23px 0 0}
+}
+@media(prefers-reduced-motion:reduce){
+  #nameSetup .namecard{animation:none;transition:none}
+  #nameSetup .namecard input,#nameSetup .namecard button{transition:none}
+}
