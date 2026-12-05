@@ -2641,3 +2641,29 @@ body:not(.dark-mode) .time-capsule-card{background:radial-gradient(ellipse at 5%
   .topright{flex-wrap:wrap;justify-content:flex-end;gap:5px}
   .enhancement-tools{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
 }
+
+ 
+/* Deterministic, accessible user-name colors */
+.user-name-color{
+  color:var(--user-name-color,#00F5D4)!important;
+  font-weight:800;
+  transition:color .2s ease,text-shadow .2s ease;
+}
+.person:hover .user-name-color{
+  text-shadow:0 0 10px color-mix(in srgb,var(--user-name-color,#00F5D4) 28%,transparent);
+}
+#chatTitle.user-name-color{
+  font-size:15px!important;
+  font-weight:800!important;
+  letter-spacing:.05px;
+}
+@media(min-width:851px){
+  .personmeta .user-name-color{font-size:14px!important;font-weight:800!important}
+  .chatperson #chatTitle.user-name-color{font-size:15px!important}
+}
+@media(max-width:850px){
+  .personmeta .user-name-color{font-size:14px;font-weight:800}
+}
+@media(prefers-reduced-motion:reduce){
+  .user-name-color{transition:none}
+}
