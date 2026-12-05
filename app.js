@@ -601,14 +601,49 @@ function createVoiceMessagePlayer(src){
  speed.addEventListener("click",()=>{const rates=[1,1.25,1.5,2];const i=rates.indexOf(audio.playbackRate);audio.playbackRate=rates[(i+1)%rates.length];speed.textContent=String(audio.playbackRate).replace(/\.0$/,"")+"×";});
  wrap.append(play,wave,time,speed,audio);return wrap;
 }
+function buildWelcomeState(title,description){
+ const w=document.createElement("section");w.className="welcome welcome-explore";
+ const icon=document.createElement("div");icon.className="welcomeicon";icon.innerHTML=uiIcon("mail");
+ const h=document.createElement("h3");h.textContent=title;
+ const p=document.createElement("p");p.textContent=description;
+ const cards=document.createElement("div");cards.className="welcome-quick-actions";
+ const actions=[
+  {key:"chat",title:"ابدأ دردشة فورية",desc:"ابحث عن شخص وابدأ الحديث",tone:"mint",icon:"↗"},
+  {key:"theme",title:"اختر لونًا مبهجًا",desc:"غيّر ألوان التطبيق من ملفك",tone:"violet",icon:"✦"},
+  {key:"spark",title:"جرّب تفاعلات سريعة",desc:"أضف لمسة احتفالية للواجهة",tone:"gold",icon:"✧"}
+ ];
+ for(const item of actions){
+  const b=document.createElement("button");b.type="button";b.className="welcome-action "+item.tone;b.dataset.welcomeAction=item.key;
+  const mark=document.createElement("span");mark.className="welcome-action-icon";mark.textContent=item.icon;
+  const copy=document.createElement("span");copy.className="welcome-action-copy";
+  const strong=document.createElement("strong");strong.textContent=item.title;
+  const small=document.createElement("small");small.textContent=item.desc;
+  copy.append(strong,small);b.append(mark,copy);cards.append(b);
+ }
+ w.append(icon,h,p,cards);
+ cards.addEventListener("click",e=>{
+  const b=e.target.closest("[data-welcome-action]");if(!b)return;
+  if(b.dataset.welcomeAction==="chat"){
+   const search=document.querySelector(".searchbox input:not([type=hidden])");
+   search?.focus();search?.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }else if(b.dataset.welcomeAction==="theme"){
+   const modal=$("profileModal");if(modal){modal.hidden=false;modal.setAttribute("aria-hidden","false");}
+  }else{
+   w.classList.remove("welcome-celebrate");void w.offsetWidth;w.classList.add("welcome-celebrate");
+   const note=document.createElement("span");note.className="welcome-spark-note";note.textContent="✨ أجواء مليئة بالحيوية";cards.append(note);
+   setTimeout(()=>note.remove(),1800);
+  }
+ });
+ return w;
+}
 function renderMessages(forceBottom=false){
  const log=$("chatLog");
  const wasNearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<72;
  const previousScrollTop=log.scrollTop;
  log.replaceChildren();
  renderPinnedBanner();
- if(!selectedId){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcomeicon">'+uiIcon("mail")+'</div><h3>ابدأ محادثتك</h3><p>ابحث عن صديقك واختره من القائمة. يجب أن يفتح هو أيضًا الموقع ويكتب اسمه.</p>';log.appendChild(w);return;}
- if(!messages.length&&!pendingForSelected().length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcomeicon">'+uiIcon("mail")+'</div><h3>لا توجد رسائل بعد</h3><p>ابدأ المحادثة برسالة ترسلها لصديقك.</p>';log.appendChild(w);}
+ if(!selectedId){log.appendChild(buildWelcomeState("أهلاً بك في Seif Messages","ابدأ محادثة جديدة، واكتشف ألوانًا وتفاعلات تجعل تجربتك أكثر بهجة."));return;}
+ if(!messages.length&&!pendingForSelected().length){log.appendChild(buildWelcomeState("محادثتك جاهزة","أرسل أول رسالة أو خصّص أجواء المحادثة."));}
  const visibleMessages=messageSearchTerm?messages.filter(m=>(m.body||"").toLocaleLowerCase().includes(messageSearchTerm)):messages;
  if(messages.length&&!visibleMessages.length){const no=document.createElement("div");no.className="empty";no.textContent="لا توجد رسائل تطابق البحث.";log.appendChild(no);return;}
  const byId=new Map(messages.map(m=>[String(m.id),m]));
