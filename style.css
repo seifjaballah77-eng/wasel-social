@@ -2667,3 +2667,58 @@ body:not(.dark-mode) .time-capsule-card{background:radial-gradient(ellipse at 5%
 @media(prefers-reduced-motion:reduce){
   .user-name-color{transition:none}
 }
+
+
+/* Full-width desktop workspace and restored enhancement toolbar */
+@media(min-width:851px){
+ html,body{height:100%;min-height:100%;overflow-x:hidden}
+ body{overflow-y:auto}
+ .topbar{width:100%;height:auto;min-height:68px;box-sizing:border-box;padding:9px 18px;gap:8px;flex-wrap:wrap;align-content:center}
+ .topright{flex:1 1 620px;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+ .enhancement-tools{order:10;flex:1 1 100%;width:100%;max-width:100%;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;overflow:visible;min-width:0}
+ .enhancement-tools button{flex:0 0 auto;min-height:35px;padding:7px 12px;border-radius:10px;font-size:12px;line-height:1.35;white-space:nowrap;cursor:pointer}
+ .app{width:100%;max-width:none;box-sizing:border-box;height:calc(100dvh - 155px);min-height:440px;max-height:none;margin:12px 0 0;padding:0 12px;gap:12px;grid-template-columns:clamp(280px,27vw,360px) minmax(0,1fr)}
+ .sidebar,.chat{min-width:0}
+ .chatlog{padding:clamp(18px,2.5vw,34px)}
+}
+@media(min-width:851px) and (max-width:1100px){
+ .topbar{padding-inline:12px}
+ .topright{flex-basis:100%}
+ .enhancement-tools{justify-content:flex-start}
+ .app{height:calc(100dvh - 175px);padding-inline:10px;gap:10px}
+}
+@media(max-width:850px){
+ .topbar{flex-wrap:wrap;align-items:center}
+ .topright{width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-start}
+ .enhancement-tools{width:100%;max-width:100%;display:flex;flex-wrap:wrap;overflow:visible;gap:7px}
+ .enhancement-tools button{flex:1 1 calc(50% - 7px);min-height:38px;border-radius:10px;font-size:12px}
+}
+/* Bright, useful quick-start cards in the empty conversation space */
+.welcome-explore{width:min(100%,720px);max-width:720px;padding:clamp(18px,3vw,34px);text-align:center}
+.welcome-explore .welcomeicon{width:58px;height:58px;margin-bottom:14px}
+.welcome-explore h3{font-size:clamp(18px,2vw,24px);margin-bottom:8px}
+.welcome-explore>p{max-width:470px;margin:0 auto 22px;font-size:12px;line-height:1.9}
+.welcome-quick-actions{width:min(100%,650px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 auto;direction:rtl}
+.welcome-action{min-width:0;min-height:112px;padding:15px 13px;display:flex;align-items:flex-start;gap:11px;text-align:right;border:1px solid transparent;border-radius:14px;cursor:pointer;color:#09202a;box-shadow:0 10px 26px rgba(0,0,0,.16);transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,filter .2s ease}
+.welcome-action:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(0,0,0,.24);filter:brightness(1.06)}
+.welcome-action:active{transform:translateY(0) scale(.985)}
+.welcome-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.welcome-action.mint{background:linear-gradient(135deg,#00F5D4,#8fffea)}
+.welcome-action.violet{background:linear-gradient(135deg,#C084FC,#e7c9ff)}
+.welcome-action.gold{background:linear-gradient(135deg,#FBBF24,#ffe7a1)}
+.welcome-action-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(7,20,29,.12);font-size:20px;font-weight:900}
+.welcome-action-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.welcome-action-copy strong{font-size:12px;line-height:1.5;font-weight:900;color:#09202a}
+.welcome-action-copy small{font-size:10px;line-height:1.65;color:#173b42}
+.welcome-spark-note{grid-column:1/-1;color:#9fffea;font-size:12px;animation:welcomeSpark .35s ease both}
+.welcome-celebrate .welcomeicon{animation:welcomePop .55s ease}
+@keyframes welcomePop{50%{transform:scale(1.18) rotate(-7deg)}}
+@keyframes welcomeSpark{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){
+ .welcome-explore{width:100%;max-width:560px;padding:18px 12px}
+ .welcome-quick-actions{grid-template-columns:1fr;gap:9px}
+ .welcome-action{min-height:72px;padding:12px;border-radius:13px;align-items:center}
+ .welcome-action-copy strong{font-size:13px}
+ .welcome-action-copy small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.welcome-action{transition:none}.welcome-celebrate .welcomeicon,.welcome-spark-note{animation:none}}
