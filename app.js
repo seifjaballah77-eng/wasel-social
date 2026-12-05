@@ -150,16 +150,29 @@ async function saveCallLog(info){
   if(selectedId===info.peerId)await loadMessages();
  }catch(e){console.warn("Call history could not be saved",e);status("انتهت المكالمة، لكن تعذّر حفظها في سجل الدردشة. تحقق من صلاحيات Supabase.",true);}
 }
+function installCallExperienceStyles(){
+ if(document.getElementById("seifCallExperienceStyles"))return;
+ const style=document.createElement("style");style.id="seifCallExperienceStyles";
+ style.textContent='.seif-call-overlay{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:0;background:#061725;overflow:hidden}.seif-call-overlay[hidden]{display:none}.seif-call-card{position:relative;width:100%;height:100%;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));color:#fff;background:radial-gradient(ellipse at 50% 43%,rgba(21,112,164,.48),transparent 42%),linear-gradient(160deg,#0d2436 0%,#0a3e61 52%,#08588a 100%)}.seif-call-overlay[data-kind="video"] .seif-call-card{background:#061725}.seif-call-top{position:relative;z-index:5;width:min(100%,780px);display:flex;align-items:center;justify-content:space-between;gap:14px}.seif-call-brand{font-size:12px;letter-spacing:.14em;font-weight:800;color:#d6eaf5}.seif-call-top button,.seif-call-select{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(14px)}.seif-call-main{position:relative;z-index:2;display:flex;flex:1;min-height:0;width:100%;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center}.seif-call-avatar{width:clamp(142px,25vw,218px);height:clamp(142px,25vw,218px);border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#7d8a5a,#304b4d);border:4px solid rgba(255,255,255,.2);box-shadow:0 0 0 13px rgba(255,255,255,.045),0 22px 80px rgba(0,0,0,.28);font-size:58px;font-weight:700;animation:seifCallPulse 3.2s ease-in-out infinite}.seif-call-avatar img{width:100%;height:100%;object-fit:cover}.seif-call-name{font-size:clamp(22px,4vw,30px);font-weight:700;margin:6px 0 0}.seif-call-state{font-size:15px;color:rgba(255,255,255,.82);letter-spacing:.02em}.seif-call-duration{font-size:13px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums;min-height:20px}.seif-call-quality{font-size:11px;color:#c7dbe8}.seif-call-controls{position:relative;z-index:5;width:min(100%,620px);display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,4vw,34px);padding-bottom:8px}.seif-call-control{width:68px;height:68px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;gap:3px;cursor:pointer;transition:transform .15s ease,background-color .2s ease,box-shadow .2s ease;backdrop-filter:blur(16px)}.seif-call-control:hover{transform:translateY(-3px);background:rgba(255,255,255,.23)}.seif-call-control:active{transform:scale(.94)}.seif-call-control svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.seif-call-control small{font-size:10px;white-space:nowrap}.seif-call-control.is-active{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.35)}.seif-call-control.end{width:76px;height:76px;background:#eae6e1;color:#b83b4a;border:0;box-shadow:0 8px 28px rgba(0,0,0,.2)}.seif-call-control.end:hover{background:#d4cfc7}.seif-call-video-stage{position:absolute;inset:0;z-index:1;background:#061725;display:none}.seif-call-video-stage .jitsi-mount{position:absolute;inset:0;width:100%;height:100%}.seif-call-video-stage iframe{width:100%!important;height:100%!important;border:0!important}.seif-call-overlay[data-kind="video"] .seif-call-video-stage{display:block}.seif-call-overlay[data-kind="video"] .seif-call-avatar{display:none}.seif-call-overlay[data-kind="video"] .seif-call-main{justify-content:flex-end;padding-bottom:120px;pointer-events:none}.seif-call-overlay[data-kind="video"] .seif-call-name,.seif-call-overlay[data-kind="video"] .seif-call-state,.seif-call-overlay[data-kind="video"] .seif-call-duration{background:rgba(4,16,26,.58);padding:5px 12px;border-radius:999px;backdrop-filter:blur(12px)}.seif-call-audio-mount{position:absolute!important;width:2px!important;height:2px!important;left:-10px!important;bottom:-10px!important;opacity:.001!important;pointer-events:none!important;overflow:hidden!important}.seif-call-audio-output{position:absolute;z-index:6;top:72px;right:50%;transform:translateX(50%);max-width:180px}.seif-call-audio-output select{max-width:180px}.seif-call-overlay.is-minimized{inset:auto 16px 16px auto;width:min(340px,calc(100vw - 32px));height:92px;min-height:0;padding:0;background:transparent;place-items:stretch}.seif-call-overlay.is-minimized .seif-call-card{min-height:0;height:92px;border-radius:20px;padding:10px 14px;flex-direction:row;justify-content:space-between;box-shadow:0 18px 60px #0008;border:1px solid #ffffff24}.seif-call-overlay.is-minimized .seif-call-top,.seif-call-overlay.is-minimized .seif-call-controls,.seif-call-overlay.is-minimized .seif-call-video-stage,.seif-call-overlay.is-minimized .seif-call-avatar,.seif-call-overlay.is-minimized .seif-call-audio-output{display:none}.seif-call-overlay.is-minimized .seif-call-main{flex:1;min-width:0;display:flex;align-items:flex-start;justify-content:center;gap:2px;text-align:right}.seif-call-overlay.is-minimized .seif-call-name{font-size:14px;margin:0}.seif-call-overlay.is-minimized .seif-call-state{font-size:11px}.seif-call-overlay.is-minimized .seif-call-duration{display:none}.seif-call-overlay.is-minimized .seif-call-mini-expand{display:block}.seif-call-mini-expand{display:none}.seif-call-overlay button:focus-visible,.seif-call-overlay select:focus-visible{outline:3px solid #fff;outline-offset:3px}@keyframes seifCallPulse{0%,100%{box-shadow:0 0 0 10px rgba(255,255,255,.035),0 22px 80px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 20px rgba(255,255,255,.07),0 22px 80px rgba(0,0,0,.28)}}@media(max-width:620px){.seif-call-card{padding-inline:18px}.seif-call-control{width:60px;height:60px}.seif-call-control.end{width:68px;height:68px}.seif-call-controls{gap:13px}.seif-call-audio-output{top:62px}}@media(prefers-reduced-motion:reduce){.seif-call-avatar{animation:none}}';
+ document.head.appendChild(style);
+}
 function ensureCallModal(){
  let overlay=$("callModal");if(overlay)return overlay;
- overlay=document.createElement("div");overlay.id="callModal";overlay.className="modal-overlay call-overlay";overlay.hidden=true;
- const card=document.createElement("section");card.className="call-card";
- const head=document.createElement("div");head.className="call-card-head";
- const title=document.createElement("strong");title.id="callModalTitle";title.textContent="مكالمة Seif Messages";
- const close=document.createElement("button");close.type="button";close.className="call-close";close.textContent="إنهاء";close.addEventListener("click",endCall);
- head.append(title,close);const note=document.createElement("p");note.id="callModalNote";note.className="call-note";
- const mount=document.createElement("div");mount.id="jitsiMount";mount.className="jitsi-mount";
- card.append(head,note,mount);overlay.appendChild(card);overlay.addEventListener("click",e=>{if(e.target===overlay)endCall();});document.body.appendChild(overlay);return overlay;
+ installCallExperienceStyles();
+ overlay=document.createElement("div");overlay.id="callModal";overlay.className="modal-overlay call-overlay seif-call-overlay";overlay.hidden=true;
+ overlay.innerHTML='<section class="seif-call-card" role="dialog" aria-modal="true" aria-labelledby="callPeerName"><div class="seif-call-video-stage" id="callVideoStage"><div id="jitsiMount" class="jitsi-mount"></div></div><header class="seif-call-top"><button type="button" class="call-mini-toggle" data-call-action="mini" aria-label="تصغير نافذة المكالمة">تصغير</button><span class="seif-call-brand">SEIF MESSAGES</span><span id="callNetworkState" class="seif-call-quality">اتصال مشفّر عبر الخدمة</span></header><main class="seif-call-main"><div class="seif-call-avatar" id="callAvatar" aria-hidden="true">S</div><h2 class="seif-call-name" id="callPeerName">جهة الاتصال</h2><div class="seif-call-state" id="callModalNote" aria-live="polite">Calling</div><div class="seif-call-duration" id="callDuration">جارٍ الاتصال…</div></main><div class="seif-call-audio-output"><select id="callAudioOutput" class="seif-call-select" aria-label="اختيار مخرج الصوت"><option value="">مخرج الصوت الافتراضي</option></select></div><footer class="seif-call-controls"><button type="button" class="seif-call-control" data-call-action="mute" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg><small>كتم</small></button><button type="button" class="seif-call-control" data-call-action="camera" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><small>الكاميرا</small></button><button type="button" class="seif-call-control" data-call-action="share"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-3-12 3-3 3 3m-3-3v8"/></svg><small>مشاركة</small></button><button type="button" class="seif-call-control end" data-call-action="end" aria-label="إنهاء المكالمة"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M4 14c4-4 12-4 16 0l-2 4a1 1 0 0 1-1.2.5l-3-1a1 1 0 0 1-.7-.9V15a12 12 0 0 0-4.2 0v2.6a1 1 0 0 1-.7.9l-3 1A1 1 0 0 1 4 19z"/></svg><small>إنهاء</small></button><button type="button" class="seif-call-control seif-call-mini-expand" data-call-action="expand">تكبير</button></footer></section>';
+ overlay.addEventListener("click",e=>{if(e.target===overlay)toggleMiniCall(true);});
+ overlay.querySelectorAll("[data-call-action]").forEach(button=>button.addEventListener("click",()=>{
+  const action=button.dataset.callAction;
+  if(action==="end")endCall();
+  else if(action==="mini")toggleMiniCall(true);
+  else if(action==="expand")toggleMiniCall(false);
+  else if(action==="mute"&&activeCallApi){try{activeCallApi.executeCommand("toggleAudio");button.classList.toggle("is-active");button.setAttribute("aria-pressed",String(button.classList.contains("is-active")));button.querySelector("small").textContent=button.classList.contains("is-active")?"تشغيل الميكروفون":"كتم";}catch(e){status("تعذر تغيير حالة الميكروفون.",true);}}
+  else if(action==="camera"&&activeCallApi){try{activeCallApi.executeCommand("toggleVideo");button.classList.toggle("is-active");button.setAttribute("aria-pressed",String(button.classList.contains("is-active")));}catch(e){status("تعذر تغيير حالة الكاميرا.",true);}}
+  else if(action==="share"&&activeCallApi){try{activeCallApi.executeCommand("toggleShareScreen");}catch(e){status("مشاركة الشاشة غير متاحة في هذا الجهاز.",true);}}
+ }));
+ $("callAudioOutput").addEventListener("change",e=>{if(!activeCallApi||!e.target.value)return;try{activeCallApi.executeCommand("setAudioOutputDevice",e.target.value);}catch(error){status("لا يدعم مزود المكالمة تغيير مخرج الصوت في هذا المتصفح.",true);}});
+ return overlay;
 }
 function toggleMiniCall(force){
  const overlay=$("callModal");if(!overlay||!activeCallInfo)return;
@@ -199,8 +212,7 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
  const person=people.find(p=>p.user_id===selectedId);if(!person){status("لم يتم العثور على جهة الاتصال. حدّث قائمة الأشخاص أولًا.",true);return;}
  if(activeCallApi||activeCallInfo){status("هناك مكالمة جارية بالفعل.",true);return;}
  if(!isIncoming&&!await testCallConnection(kind)){status("تم إلغاء المكالمة قبل الاتصال.",true);return;}
- const peerId=selectedId;
- const roomName=sharedRoomName||("seifmessages-"+[myId,peerId].sort().join("-")+"-"+crypto.randomUUID());
+ const peerId=selectedId,roomName=sharedRoomName||("seifmessages-"+[myId,peerId].sort().join("-")+"-"+crypto.randomUUID());
  let offerMessageId=incomingOfferId||null;
  if(!isIncoming){
   try{
@@ -208,11 +220,20 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
    offerMessageId=inserted?.[0]?.id||null;
   }catch(e){status("تعذر إرسال طلب المكالمة: "+e.message,true);return;}
  }
- const overlay=ensureCallModal();overlay.hidden=false;overlay.classList.remove("is-minimized");
- $("callModalTitle").textContent=(kind==="video"?"مكالمة فيديو مع ":"مكالمة صوتية مع ")+(person.display_name||"صديقك");
- $("callModalNote").textContent=isIncoming?"تم قبول المكالمة، جارٍ الانضمام…":"جارٍ الرنين لدى الطرف الآخر. انتظر قبول المكالمة…";
- const mount=$("jitsiMount");mount.replaceChildren();status(isIncoming?"جارٍ الانضمام إلى المكالمة…":"تم إرسال طلب المكالمة؛ جارٍ الاتصال…");
- activeCallInfo={peerId,peerName:person.display_name||"صديقك",kind,roomName,offerMessageId,startedAt:Date.now(),joinedAt:0,peerJoined:false,saved:false};
+ const overlay=ensureCallModal();overlay.hidden=false;overlay.classList.remove("is-minimized");overlay.dataset.kind=kind;
+ const mount=$("jitsiMount");mount.replaceChildren();mount.className=kind==="audio"?"jitsi-mount seif-call-audio-mount":"jitsi-mount";
+ $("callPeerName").textContent=person.display_name||"صديقك";
+ $("callModalNote").textContent=isIncoming?"جارٍ الانضمام إلى المكالمة…":"Calling";
+ $("callDuration").textContent=isIncoming?"جارٍ الاتصال…":"جارٍ رنين هاتف الطرف الآخر…";
+ $("callNetworkState").textContent="جارٍ إعداد الاتصال";
+ const avatar=$("callAvatar");avatar.replaceChildren();
+ if(person.avatar_data&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.appendChild(img);}else avatar.textContent=initials(person.display_name);
+ overlay.querySelector('[data-call-action="mute"]').classList.remove("is-active");
+ overlay.querySelector('[data-call-action="mute"]').setAttribute("aria-pressed","false");
+ overlay.querySelector('[data-call-action="mute"] small').textContent="كتم";
+ overlay.querySelector('[data-call-action="camera"]').classList.toggle("is-active",kind==="video");
+ status(isIncoming?"جارٍ الانضمام إلى المكالمة…":"تم إرسال طلب المكالمة؛ جارٍ الاتصال…");
+ activeCallInfo={peerId,peerName:person.display_name||"صديقك",kind,roomName,offerMessageId,startedAt:Date.now(),joinedAt:0,peerJoined:false,saved:false,muted:false,cameraMuted:kind==="audio"};
  clearInterval(callSignalTimer);callSignalTimer=null;
  if(offerMessageId){
   callSignalTimer=setInterval(async()=>{
@@ -220,14 +241,8 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
    try{
     const rows=await api("wasel_chat_messages?select=body&id=eq."+encodeURIComponent(offerMessageId));
     const bits=(rows[0]?.body||"").split("|");
-    if(bits[2]==="ended"){
-     status("أنهى الطرف الآخر المكالمة.");
-     await endCall(true);return;
-    }
-    if(bits[2]==="declined"||bits[2]==="missed"){
-     status(bits[2]==="declined"?"رفض الطرف الآخر المكالمة.":"لم يتم الرد على المكالمة.",true);
-     await endCall(true);return;
-    }
+    if(bits[2]==="ended"){status("أنهى الطرف الآخر المكالمة.");await endCall(true);return;}
+    if(bits[2]==="declined"||bits[2]==="missed"){status(bits[2]==="declined"?"رفض الطرف الآخر المكالمة.":"لم يتم الرد على المكالمة.",true);await endCall(true);return;}
     if(!info.peerJoined&&Date.now()-info.startedAt>45000){
      status("انتهت مهلة انتظار رد الطرف الآخر.",true);
      try{await api("wasel_chat_messages?id=eq."+encodeURIComponent(offerMessageId)+"&recipient_id=eq."+encodeURIComponent(peerId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"missed",String(Date.now())].join("|")})});}catch(e){}
@@ -237,14 +252,25 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
   },2500);
  }
  try{
-  await loadJitsiScript();
-  if(overlay.hidden||!activeCallInfo)return;
-  activeCallApi=new window.JitsiMeetExternalAPI("meet.jit.si",{roomName,width:"100%",height:"100%",parentNode:mount,lang:"ar",userInfo:{displayName:currentName()||"مستخدم"},configOverwrite:{startWithAudioMuted:false,startWithVideoMuted:kind==="audio",prejoinConfig:{enabled:false},disableDeepLinking:true,p2p:{enabled:true},audioQuality:{stereo:false,opusMaxAverageBitrate:24000,enableOpusDtx:true}},interfaceConfigOverwrite:{TOOLBAR_BUTTONS:kind==="audio"?["microphone","desktop"]:["microphone","camera","desktop"],SHOW_JITSI_WATERMARK:false,SHOW_WATERMARK_FOR_GUESTS:false}});
-  activeCallApi.addListener("videoConferenceJoined",()=>{if(activeCallInfo)activeCallInfo.joinedAt=Date.now();status("أنت داخل المكالمة.");$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(0);clearInterval(callClockTimer);callClockTimer=setInterval(()=>{if(activeCallInfo&&activeCallInfo.joinedAt)$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(Math.floor((Date.now()-activeCallInfo.joinedAt)/1000));},1000);});
-  activeCallApi.addListener("participantJoined",()=>{if(activeCallInfo)activeCallInfo.peerJoined=true;$("callModalNote").textContent="انضم صديقك إلى المكالمة.";status("انضم الطرف الآخر إلى المكالمة.");});
+  await loadJitsiScript();if(overlay.hidden||!activeCallInfo)return;
+  activeCallApi=new window.JitsiMeetExternalAPI("meet.jit.si",{roomName,width:"100%",height:"100%",parentNode:mount,lang:"ar",userInfo:{displayName:currentName()||"مستخدم"},configOverwrite:{startWithAudioMuted:false,startWithVideoMuted:kind==="audio",prejoinConfig:{enabled:false},disableDeepLinking:true,p2p:{enabled:true},audioQuality:{stereo:false,opusMaxAverageBitrate:24000,enableOpusDtx:true},disableInviteFunctions:true,hideConferenceSubject:true},interfaceConfigOverwrite:{TOOLBAR_BUTTONS:[],SHOW_JITSI_WATERMARK:false,SHOW_WATERMARK_FOR_GUESTS:false,MOBILE_APP_PROMO:false,DISABLE_JOIN_LEAVE_NOTIFICATIONS:true}});
+  activeCallApi.addListener("videoConferenceJoined",async()=>{
+   if(!activeCallInfo)return;activeCallInfo.joinedAt=Date.now();
+   $("callModalNote").textContent="Listening..";$("callDuration").textContent="00:00";$("callNetworkState").textContent="متصل";
+   if(kind==="video")$("callAvatar").hidden=true;
+   clearInterval(callClockTimer);callClockTimer=setInterval(()=>{if(activeCallInfo?.joinedAt)$("callDuration").textContent=formatCallDuration(Math.floor((Date.now()-activeCallInfo.joinedAt)/1000));},1000);
+   const select=$("callAudioOutput");if(select&&navigator.mediaDevices?.enumerateDevices){try{const devices=await navigator.mediaDevices.enumerateDevices(),outputs=devices.filter(d=>d.kind==="audiooutput");select.replaceChildren(new Option("مخرج الصوت الافتراضي",""));outputs.forEach((d,i)=>select.add(new Option(d.label||("مخرج صوت "+(i+1)),d.deviceId)));select.hidden=outputs.length<2;}catch(e){select.hidden=true;}}
+   status("أنت داخل المكالمة.");
+  });
+  activeCallApi.addListener("participantJoined",()=>{if(activeCallInfo)activeCallInfo.peerJoined=true;$("callModalNote").textContent="Listening..";$("callNetworkState").textContent="انضم الطرف الآخر";status("انضم الطرف الآخر إلى المكالمة.");});
   activeCallApi.addListener("participantLeft",()=>{if(activeCallInfo){status("غادر الطرف الآخر المكالمة.");endCall(true);}});
+  activeCallApi.addListener("connectionInterrupted",()=>{$("callModalNote").textContent="Reconnecting…";$("callNetworkState").textContent="إعادة الاتصال";});
+  activeCallApi.addListener("connectionRestored",()=>{$("callModalNote").textContent="Listening..";$("callNetworkState").textContent="متصل";});
+  activeCallApi.addListener("connectionQualityChanged",event=>{$("callNetworkState").textContent=event?.connectionQuality==="good"?"اتصال جيد":event?.connectionQuality==="poor"?"اتصال ضعيف":"متصل";});
+  activeCallApi.addListener("audioMuteStatusChanged",event=>{const button=overlay.querySelector('[data-call-action="mute"]');if(!button)return;const muted=!!event?.muted;button.classList.toggle("is-active",muted);button.setAttribute("aria-pressed",String(muted));button.querySelector("small").textContent=muted?"تشغيل الميكروفون":"كتم";if(activeCallInfo)activeCallInfo.muted=muted;});
+  activeCallApi.addListener("videoMuteStatusChanged",event=>{const button=overlay.querySelector('[data-call-action="camera"]');if(!button)return;const muted=!!event?.muted;button.classList.toggle("is-active",muted);button.setAttribute("aria-pressed",String(muted));if(activeCallInfo)activeCallInfo.cameraMuted=muted;});
   activeCallApi.addListener("readyToClose",()=>endCall());
-  activeCallApi.addListener("errorOccurred",e=>{status("حدث خطأ في الاتصال: "+(e?.message||"تحقق من صلاحيات الكاميرا والميكروفون."),true);});
+  activeCallApi.addListener("errorOccurred",e=>{status("حدث خطأ في الاتصال: "+(e?.message||"تحقق من صلاحيات الكاميرا والميكروفون."),true);$("callModalNote").textContent="Connection error";});
  }catch(e){status("تعذر بدء المكالمة: "+e.message,true);await endCall();}
 }
 async function endCall(remoteEnded=false){
