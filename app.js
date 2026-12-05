@@ -105,6 +105,7 @@ function playPresetRingtone(preset){
 }
 async function startRingtone(){
  stopRingtone();
+ try{const preferences=JSON.parse(localStorage.getItem("seif-messages-settings-v1")||"{}");if(preferences.callRingtone===false)return;}catch(e){}
  const preset=localStorage.getItem(RINGTONE_KEY)||"classic";
  if(preset==="custom"){
   try{const clip=await getRingtoneClip();if(!clip?.blob)throw new Error("لم يتم حفظ مقطع مخصص بعد.");ringtoneObjectUrl=URL.createObjectURL(clip.blob);const audio=new Audio();audio.src=ringtoneObjectUrl;incomingRingtoneAudio=audio;audio.preload="auto";if(audio.readyState<1)await new Promise(resolve=>audio.addEventListener("loadedmetadata",resolve,{once:true}));audio.currentTime=clip.start||0;const finish=()=>{if(incomingRingtoneAudio!==audio)return;audio.currentTime=clip.start||0;audio.play().catch(()=>{});};audio.addEventListener("timeupdate",()=>{if(audio.currentTime>=(clip.end||clip.duration))finish();});audio.addEventListener("ended",finish);await audio.play();return;}catch(e){console.warn("Custom ringtone unavailable",e);localStorage.setItem(RINGTONE_KEY,"classic");}
@@ -113,21 +114,27 @@ async function startRingtone(){
 }
 function ensureIncomingCallModal(){
  let overlay=$("incomingCallModal");if(overlay)return overlay;
- overlay=document.createElement("div");overlay.id="incomingCallModal";overlay.className="modal-overlay incoming-call-overlay";overlay.hidden=true;
- const card=document.createElement("section");card.className="incoming-call-card";
- const icon=document.createElement("div");icon.className="incoming-call-icon";icon.textContent="☎";
- const title=document.createElement("h2");title.id="incomingCallTitle";title.textContent="مكالمة واردة";
- const note=document.createElement("p");note.id="incomingCallNote";note.textContent="يتصل بك صديقك";
- const actions=document.createElement("div");actions.className="incoming-call-actions";
- const decline=document.createElement("button");decline.type="button";decline.className="decline-call";decline.textContent="رفض";decline.addEventListener("click",()=>answerIncomingCall(false));
- const accept=document.createElement("button");accept.type="button";accept.className="accept-call";accept.textContent="قبول";accept.addEventListener("click",()=>answerIncomingCall(true));
- actions.append(decline,accept);card.append(icon,title,note,actions);overlay.append(card);document.body.append(overlay);return overlay;
+ const style=document.createElement("style");style.id="seifIncomingCallStyles";style.textContent='.seif-incoming-call{z-index:245;padding:0;background:radial-gradient(ellipse at 50% 42%,rgba(17,105,157,.45),transparent 45%),linear-gradient(160deg,#0d2436,#08588a)}.seif-incoming-card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(45px + env(safe-area-inset-top)) 24px calc(42px + env(safe-area-inset-bottom));color:#fff;background:transparent;text-align:center}.seif-incoming-brand{font-size:12px;font-weight:800;letter-spacing:.16em;color:#d7e9f4}.seif-incoming-avatar{width:clamp(150px,28vw,220px);height:clamp(150px,28vw,220px);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#7d8a5a,#304b4d);border:4px solid #ffffff35;box-shadow:0 0 0 16px #ffffff0c,0 24px 80px #0005;font-size:58px;font-weight:800}.seif-incoming-avatar img{width:100%;height:100%;object-fit:cover}.seif-incoming-title{font-size:15px;color:#c6dce8}.seif-incoming-name{margin:9px 0;font-size:clamp(24px,5vw,34px)}.seif-incoming-note{font-size:14px;color:#d6e6ef}.seif-incoming-actions{display:flex;align-items:center;justify-content:center;gap:clamp(45px,18vw,130px);width:100%}.seif-incoming-action{width:76px;height:76px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 12px 32px #0004}.seif-incoming-action.accept{background:#16a879}.seif-incoming-action.decline{background:#b83b4a}.seif-incoming-action span{display:block;margin-top:3px}.seif-incoming-action:hover{filter:brightness(1.1);transform:translateY(-2px)}';
+ document.head.appendChild(style);
+ overlay=document.createElement("div");overlay.id="incomingCallModal";overlay.className="modal-overlay incoming-call-overlay seif-incoming-call";overlay.hidden=true;
+ const card=document.createElement("section");card.className="incoming-call-card seif-incoming-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+ const brand=document.createElement("div");brand.className="seif-incoming-brand";brand.textContent="SEIF MESSAGES";
+ const main=document.createElement("div");main.className="seif-incoming-main";
+ const title=document.createElement("div");title.id="incomingCallTitle";title.className="seif-incoming-title";title.textContent="مكالمة واردة";
+ const avatar=document.createElement("div");avatar.id="incomingCallAvatar";avatar.className="seif-incoming-avatar";avatar.textContent="S";
+ const name=document.createElement("h2");name.id="incomingCallName";name.className="seif-incoming-name";name.textContent="جهة اتصال";
+ const note=document.createElement("p");note.id="incomingCallNote";note.className="seif-incoming-note";note.textContent="يتصل بك الآن…";
+ main.append(title,avatar,name,note);
+ const actions=document.createElement("div");actions.className="seif-incoming-actions";
+ const decline=document.createElement("button");decline.type="button";decline.className="seif-incoming-action decline";decline.textContent="رفض";decline.addEventListener("click",()=>answerIncomingCall(false));
+ const accept=document.createElement("button");accept.type="button";accept.className="seif-incoming-action accept";accept.textContent="قبول";accept.addEventListener("click",()=>answerIncomingCall(true));
+ actions.append(decline,accept);card.append(brand,main,actions);overlay.append(card);document.body.append(overlay);return overlay;
 }
 function showIncomingCall(m,kind){
  if(activeCallInfo||incomingCallOffer||handledCallOffers.has(String(m.id)))return;
  const offerBits=(m.body||"").split("|");incomingCallOffer={id:m.id,callerId:m.sender_id,callerName:m.sender_name||"صديقك",kind,roomName:offerBits[4]||null,createdAt:m.created_at};
- const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";
- overlay.hidden=false;startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
+ const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallName").textContent=m.sender_name||"صديقك";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";const person=people.find(p=>p.user_id===m.sender_id),avatar=$("incomingCallAvatar");avatar.replaceChildren();if(person?.avatar_data&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.append(img);}else avatar.textContent=initials(m.sender_name);
+ overlay.hidden=false;try{const preferences=JSON.parse(localStorage.getItem("seif-messages-settings-v1")||"{}");if(preferences.callVibration&&navigator.vibrate)navigator.vibrate([320,160,320]);if(preferences.notifyCalls!==false&&"Notification" in window&&Notification.permission==="granted"&&document.visibilityState!=="visible")new Notification("مكالمة واردة على SEIF MESSAGES",{body:(m.sender_name||"صديقك")+" يتصل بك"});}catch(e){}startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
 }
 async function answerIncomingCall(accept){
  const offer=incomingCallOffer;if(!offer)return;
@@ -150,16 +157,30 @@ async function saveCallLog(info){
   if(selectedId===info.peerId)await loadMessages();
  }catch(e){console.warn("Call history could not be saved",e);status("انتهت المكالمة، لكن تعذّر حفظها في سجل الدردشة. تحقق من صلاحيات Supabase.",true);}
 }
+function installCallExperienceStyles(){
+ if(document.getElementById("seifCallExperienceStyles"))return;
+ const style=document.createElement("style");style.id="seifCallExperienceStyles";
+ style.textContent='.seif-call-overlay{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:0;background:#061725;overflow:hidden}.seif-call-overlay[hidden]{display:none}.seif-call-card{position:relative;width:100%;height:100%;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));color:#fff;background:radial-gradient(ellipse at 50% 43%,rgba(21,112,164,.48),transparent 42%),linear-gradient(160deg,#0d2436 0%,#0a3e61 52%,#08588a 100%)}.seif-call-overlay[data-kind="video"] .seif-call-card{background:#061725}.seif-call-top{position:relative;z-index:5;width:min(100%,780px);display:flex;align-items:center;justify-content:space-between;gap:14px}.seif-call-brand{font-size:12px;letter-spacing:.14em;font-weight:800;color:#d6eaf5}.seif-call-top button,.seif-call-select{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(14px)}.seif-call-main{position:relative;z-index:2;display:flex;flex:1;min-height:0;width:100%;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center}.seif-call-avatar{width:clamp(142px,25vw,218px);height:clamp(142px,25vw,218px);border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#7d8a5a,#304b4d);border:4px solid rgba(255,255,255,.2);box-shadow:0 0 0 13px rgba(255,255,255,.045),0 22px 80px rgba(0,0,0,.28);font-size:58px;font-weight:700;animation:seifCallPulse 3.2s ease-in-out infinite}.seif-call-avatar img{width:100%;height:100%;object-fit:cover}.seif-call-name{font-size:clamp(22px,4vw,30px);font-weight:700;margin:6px 0 0}.seif-call-state{font-size:15px;color:rgba(255,255,255,.82);letter-spacing:.02em}.seif-call-duration{font-size:13px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums;min-height:20px}.seif-call-quality{font-size:11px;color:#c7dbe8}.seif-call-controls{position:relative;z-index:5;width:min(100%,620px);display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,4vw,34px);padding-bottom:8px}.seif-call-control{width:68px;height:68px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;gap:3px;cursor:pointer;transition:transform .15s ease,background-color .2s ease,box-shadow .2s ease;backdrop-filter:blur(16px)}.seif-call-control:hover{transform:translateY(-3px);background:rgba(255,255,255,.23)}.seif-call-control:active{transform:scale(.94)}.seif-call-control svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.seif-call-control small{font-size:10px;white-space:nowrap}.seif-call-control.is-active{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.35)}.seif-call-control.end{width:76px;height:76px;background:#eae6e1;color:#b83b4a;border:0;box-shadow:0 8px 28px rgba(0,0,0,.2)}.seif-call-control.end:hover{background:#d4cfc7}.seif-call-video-stage{position:absolute;inset:0;z-index:1;background:#061725;display:none}.seif-call-video-stage .jitsi-mount{position:absolute;inset:0;width:100%;height:100%}.seif-call-video-stage iframe{width:100%!important;height:100%!important;border:0!important}.seif-call-overlay[data-kind="video"] .seif-call-video-stage{display:block}.seif-call-overlay[data-kind="video"] .seif-call-avatar{display:none}.seif-call-overlay[data-kind="video"] .seif-call-main{justify-content:flex-end;padding-bottom:120px;pointer-events:none}.seif-call-overlay[data-kind="video"] .seif-call-name,.seif-call-overlay[data-kind="video"] .seif-call-state,.seif-call-overlay[data-kind="video"] .seif-call-duration{background:rgba(4,16,26,.58);padding:5px 12px;border-radius:999px;backdrop-filter:blur(12px)}.seif-call-audio-mount{position:absolute!important;width:2px!important;height:2px!important;left:-10px!important;bottom:-10px!important;opacity:.001!important;pointer-events:none!important;overflow:hidden!important}.seif-call-audio-output{position:absolute;z-index:6;top:72px;right:50%;transform:translateX(50%);max-width:180px}.seif-call-audio-output select{max-width:180px}.seif-call-overlay.is-minimized{inset:auto 16px 16px auto;width:min(340px,calc(100vw - 32px));height:92px;min-height:0;padding:0;background:transparent;place-items:stretch}.seif-call-overlay.is-minimized .seif-call-card{min-height:0;height:92px;border-radius:20px;padding:10px 14px;flex-direction:row;justify-content:space-between;box-shadow:0 18px 60px #0008;border:1px solid #ffffff24}.seif-call-overlay.is-minimized .seif-call-top,.seif-call-overlay.is-minimized .seif-call-video-stage,.seif-call-overlay.is-minimized .seif-call-avatar,.seif-call-overlay.is-minimized .seif-call-audio-output{display:none}.seif-call-overlay.is-minimized .seif-call-controls{display:flex;position:absolute;left:10px;bottom:10px;width:auto;padding:0}.seif-call-overlay.is-minimized .seif-call-controls .seif-call-control:not(.seif-call-mini-expand){display:none}.seif-call-overlay.is-minimized .seif-call-mini-expand{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff}.seif-call-overlay.is-minimized .seif-call-main{flex:1;min-width:0;display:flex;align-items:flex-start;justify-content:center;gap:2px;text-align:right}.seif-call-overlay.is-minimized .seif-call-name{font-size:14px;margin:0}.seif-call-overlay.is-minimized .seif-call-state{font-size:11px}.seif-call-overlay.is-minimized .seif-call-duration{display:none}.seif-call-overlay.is-minimized .seif-call-mini-expand{display:block}.seif-call-mini-expand{display:none}.seif-call-overlay button:focus-visible,.seif-call-overlay select:focus-visible{outline:3px solid #fff;outline-offset:3px}@keyframes seifCallPulse{0%,100%{box-shadow:0 0 0 10px rgba(255,255,255,.035),0 22px 80px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 20px rgba(255,255,255,.07),0 22px 80px rgba(0,0,0,.28)}}@media(max-width:620px){.seif-call-card{padding-inline:18px}.seif-call-control{width:60px;height:60px}.seif-call-control.end{width:68px;height:68px}.seif-call-controls{gap:13px}.seif-call-audio-output{top:62px}}@media(prefers-reduced-motion:reduce){.seif-call-avatar{animation:none}}';
+ document.head.appendChild(style);
+}
 function ensureCallModal(){
  let overlay=$("callModal");if(overlay)return overlay;
- overlay=document.createElement("div");overlay.id="callModal";overlay.className="modal-overlay call-overlay";overlay.hidden=true;
- const card=document.createElement("section");card.className="call-card";
- const head=document.createElement("div");head.className="call-card-head";
- const title=document.createElement("strong");title.id="callModalTitle";title.textContent="مكالمة Seif Messages";
- const close=document.createElement("button");close.type="button";close.className="call-close";close.textContent="إنهاء";close.addEventListener("click",endCall);
- head.append(title,close);const note=document.createElement("p");note.id="callModalNote";note.className="call-note";
- const mount=document.createElement("div");mount.id="jitsiMount";mount.className="jitsi-mount";
- card.append(head,note,mount);overlay.appendChild(card);overlay.addEventListener("click",e=>{if(e.target===overlay)endCall();});document.body.appendChild(overlay);return overlay;
+ installCallExperienceStyles();
+ overlay=document.createElement("div");overlay.id="callModal";overlay.className="modal-overlay call-overlay seif-call-overlay";overlay.hidden=true;
+ overlay.innerHTML='<section class="seif-call-card" role="dialog" aria-modal="true" aria-labelledby="callPeerName"><div class="seif-call-video-stage" id="callVideoStage"><div id="jitsiMount" class="jitsi-mount"></div></div><header class="seif-call-top"><button type="button" class="call-mini-toggle" data-call-action="mini" aria-label="تصغير نافذة المكالمة">تصغير</button><span class="seif-call-brand">SEIF MESSAGES</span><span id="callNetworkState" class="seif-call-quality">اتصال مشفّر عبر الخدمة</span></header><main class="seif-call-main"><div class="seif-call-avatar" id="callAvatar" aria-hidden="true">S</div><h2 class="seif-call-name" id="callPeerName">جهة الاتصال</h2><div class="seif-call-state" id="callModalNote" aria-live="polite">Calling</div><div class="seif-call-duration" id="callDuration">جارٍ الاتصال…</div></main><div class="seif-call-audio-output"><select id="callAudioOutput" class="seif-call-select" aria-label="اختيار مخرج الصوت"><option value="">مخرج الصوت الافتراضي</option></select></div><footer class="seif-call-controls"><button type="button" class="seif-call-control" data-call-action="mute" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg><small>كتم</small></button><button type="button" class="seif-call-control" data-call-action="camera" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><small>الكاميرا</small></button><button type="button" class="seif-call-control" data-call-action="share"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-3-12 3-3 3 3m-3-3v8"/></svg><small>مشاركة</small></button><button type="button" class="seif-call-control end" data-call-action="end" aria-label="إنهاء المكالمة"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M4 14c4-4 12-4 16 0l-2 4a1 1 0 0 1-1.2.5l-3-1a1 1 0 0 1-.7-.9V15a12 12 0 0 0-4.2 0v2.6a1 1 0 0 1-.7.9l-3 1A1 1 0 0 1 4 19z"/></svg><small>إنهاء</small></button><button type="button" class="seif-call-control seif-call-mini-expand" data-call-action="expand">تكبير</button></footer></section>';
+ overlay.addEventListener("click",e=>{if(e.target===overlay)toggleMiniCall(true);});
+ overlay.querySelectorAll("[data-call-action]").forEach(button=>button.addEventListener("click",()=>{
+  const action=button.dataset.callAction;
+  if(action==="end")endCall();
+  else if(action==="mini")toggleMiniCall(true);
+  else if(action==="expand")toggleMiniCall(false);
+  else if(action==="mute"&&activeCallApi){try{activeCallApi.executeCommand("toggleAudio");button.classList.toggle("is-active");button.setAttribute("aria-pressed",String(button.classList.contains("is-active")));button.querySelector("small").textContent=button.classList.contains("is-active")?"تشغيل الميكروفون":"كتم";}catch(e){status("تعذر تغيير حالة الميكروفون.",true);}}
+  else if(action==="camera"&&activeCallApi){try{activeCallApi.executeCommand("toggleVideo");button.classList.toggle("is-active");button.setAttribute("aria-pressed",String(button.classList.contains("is-active")));}catch(e){status("تعذر تغيير حالة الكاميرا.",true);}}
+  else if(action==="share"&&activeCallApi){try{activeCallApi.executeCommand("toggleShareScreen");}catch(e){status("مشاركة الشاشة غير متاحة في هذا الجهاز.",true);}}
+ }));
+ $("callAudioOutput").addEventListener("change",e=>{if(!activeCallApi||!e.target.value)return;try{activeCallApi.executeCommand("setAudioOutputDevice",e.target.value);}catch(error){status("لا يدعم مزود المكالمة تغيير مخرج الصوت في هذا المتصفح.",true);}});
+ $("callAudioOutput").hidden=true;
+ return overlay;
 }
 function toggleMiniCall(force){
  const overlay=$("callModal");if(!overlay||!activeCallInfo)return;
@@ -199,8 +220,7 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
  const person=people.find(p=>p.user_id===selectedId);if(!person){status("لم يتم العثور على جهة الاتصال. حدّث قائمة الأشخاص أولًا.",true);return;}
  if(activeCallApi||activeCallInfo){status("هناك مكالمة جارية بالفعل.",true);return;}
  if(!isIncoming&&!await testCallConnection(kind)){status("تم إلغاء المكالمة قبل الاتصال.",true);return;}
- const peerId=selectedId;
- const roomName=sharedRoomName||("seifmessages-"+[myId,peerId].sort().join("-")+"-"+crypto.randomUUID());
+ const peerId=selectedId,roomName=sharedRoomName||("seifmessages-"+[myId,peerId].sort().join("-")+"-"+crypto.randomUUID());
  let offerMessageId=incomingOfferId||null;
  if(!isIncoming){
   try{
@@ -208,11 +228,20 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
    offerMessageId=inserted?.[0]?.id||null;
   }catch(e){status("تعذر إرسال طلب المكالمة: "+e.message,true);return;}
  }
- const overlay=ensureCallModal();overlay.hidden=false;overlay.classList.remove("is-minimized");
- $("callModalTitle").textContent=(kind==="video"?"مكالمة فيديو مع ":"مكالمة صوتية مع ")+(person.display_name||"صديقك");
- $("callModalNote").textContent=isIncoming?"تم قبول المكالمة، جارٍ الانضمام…":"جارٍ الرنين لدى الطرف الآخر. انتظر قبول المكالمة…";
- const mount=$("jitsiMount");mount.replaceChildren();status(isIncoming?"جارٍ الانضمام إلى المكالمة…":"تم إرسال طلب المكالمة؛ جارٍ الاتصال…");
- activeCallInfo={peerId,peerName:person.display_name||"صديقك",kind,roomName,offerMessageId,startedAt:Date.now(),joinedAt:0,peerJoined:false,saved:false};
+ const overlay=ensureCallModal();overlay.hidden=false;overlay.classList.remove("is-minimized");overlay.dataset.kind=kind;
+ const mount=$("jitsiMount");mount.replaceChildren();mount.className=kind==="audio"?"jitsi-mount seif-call-audio-mount":"jitsi-mount";
+ $("callPeerName").textContent=person.display_name||"صديقك";
+ $("callModalNote").textContent=isIncoming?"جارٍ الانضمام إلى المكالمة…":"Calling";
+ $("callDuration").textContent=isIncoming?"جارٍ الاتصال…":"جارٍ رنين هاتف الطرف الآخر…";
+ $("callNetworkState").textContent="جارٍ إعداد الاتصال";
+ const avatar=$("callAvatar");avatar.hidden=false;avatar.replaceChildren();
+ if(person.avatar_data&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.appendChild(img);}else avatar.textContent=initials(person.display_name);
+ overlay.querySelector('[data-call-action="mute"]').classList.remove("is-active");
+ overlay.querySelector('[data-call-action="mute"]').setAttribute("aria-pressed","false");
+ overlay.querySelector('[data-call-action="mute"] small').textContent="كتم";
+ const cameraButton=overlay.querySelector('[data-call-action="camera"]');cameraButton.classList.toggle("is-active",kind==="audio");cameraButton.setAttribute("aria-pressed",String(kind==="audio"));cameraButton.querySelector("small").textContent=kind==="audio"?"تشغيل الكاميرا":"إيقاف الكاميرا";
+ status(isIncoming?"جارٍ الانضمام إلى المكالمة…":"تم إرسال طلب المكالمة؛ جارٍ الاتصال…");
+ activeCallInfo={peerId,peerName:person.display_name||"صديقك",kind,roomName,offerMessageId,startedAt:Date.now(),joinedAt:0,peerJoined:false,saved:false,muted:false,cameraMuted:kind==="audio"};
  clearInterval(callSignalTimer);callSignalTimer=null;
  if(offerMessageId){
   callSignalTimer=setInterval(async()=>{
@@ -220,14 +249,8 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
    try{
     const rows=await api("wasel_chat_messages?select=body&id=eq."+encodeURIComponent(offerMessageId));
     const bits=(rows[0]?.body||"").split("|");
-    if(bits[2]==="ended"){
-     status("أنهى الطرف الآخر المكالمة.");
-     await endCall(true);return;
-    }
-    if(bits[2]==="declined"||bits[2]==="missed"){
-     status(bits[2]==="declined"?"رفض الطرف الآخر المكالمة.":"لم يتم الرد على المكالمة.",true);
-     await endCall(true);return;
-    }
+    if(bits[2]==="ended"){status("أنهى الطرف الآخر المكالمة.");await endCall(true);return;}
+    if(bits[2]==="declined"||bits[2]==="missed"){status(bits[2]==="declined"?"رفض الطرف الآخر المكالمة.":"لم يتم الرد على المكالمة.",true);await endCall(true);return;}
     if(!info.peerJoined&&Date.now()-info.startedAt>45000){
      status("انتهت مهلة انتظار رد الطرف الآخر.",true);
      try{await api("wasel_chat_messages?id=eq."+encodeURIComponent(offerMessageId)+"&recipient_id=eq."+encodeURIComponent(peerId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"missed",String(Date.now())].join("|")})});}catch(e){}
@@ -237,14 +260,25 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
   },2500);
  }
  try{
-  await loadJitsiScript();
-  if(overlay.hidden||!activeCallInfo)return;
-  activeCallApi=new window.JitsiMeetExternalAPI("meet.jit.si",{roomName,width:"100%",height:"100%",parentNode:mount,lang:"ar",userInfo:{displayName:currentName()||"مستخدم"},configOverwrite:{startWithAudioMuted:false,startWithVideoMuted:kind==="audio",prejoinConfig:{enabled:false},disableDeepLinking:true,p2p:{enabled:true},audioQuality:{stereo:false,opusMaxAverageBitrate:24000,enableOpusDtx:true}},interfaceConfigOverwrite:{TOOLBAR_BUTTONS:kind==="audio"?["microphone","desktop"]:["microphone","camera","desktop"],SHOW_JITSI_WATERMARK:false,SHOW_WATERMARK_FOR_GUESTS:false}});
-  activeCallApi.addListener("videoConferenceJoined",()=>{if(activeCallInfo)activeCallInfo.joinedAt=Date.now();status("أنت داخل المكالمة.");$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(0);clearInterval(callClockTimer);callClockTimer=setInterval(()=>{if(activeCallInfo&&activeCallInfo.joinedAt)$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(Math.floor((Date.now()-activeCallInfo.joinedAt)/1000));},1000);});
-  activeCallApi.addListener("participantJoined",()=>{if(activeCallInfo)activeCallInfo.peerJoined=true;$("callModalNote").textContent="انضم صديقك إلى المكالمة.";status("انضم الطرف الآخر إلى المكالمة.");});
+  await loadJitsiScript();if(overlay.hidden||!activeCallInfo)return;
+  activeCallApi=new window.JitsiMeetExternalAPI("meet.jit.si",{roomName,width:"100%",height:"100%",parentNode:mount,lang:"ar",userInfo:{displayName:currentName()||"مستخدم"},configOverwrite:{startWithAudioMuted:false,startWithVideoMuted:kind==="audio",prejoinConfig:{enabled:false},disableDeepLinking:true,p2p:{enabled:true},audioQuality:{stereo:false,opusMaxAverageBitrate:24000,enableOpusDtx:true},disableInviteFunctions:true,hideConferenceSubject:true},interfaceConfigOverwrite:{TOOLBAR_BUTTONS:[],SHOW_JITSI_WATERMARK:false,SHOW_WATERMARK_FOR_GUESTS:false,MOBILE_APP_PROMO:false,DISABLE_JOIN_LEAVE_NOTIFICATIONS:true}});
+  activeCallApi.addListener("videoConferenceJoined",async()=>{
+   if(!activeCallInfo)return;activeCallInfo.joinedAt=Date.now();
+   $("callModalNote").textContent="Listening..";$("callDuration").textContent="00:00";$("callNetworkState").textContent="متصل";
+   if(kind==="video")$("callAvatar").hidden=true;
+   clearInterval(callClockTimer);callClockTimer=setInterval(()=>{if(activeCallInfo?.joinedAt)$("callDuration").textContent=formatCallDuration(Math.floor((Date.now()-activeCallInfo.joinedAt)/1000));},1000);
+   const select=$("callAudioOutput");if(select&&navigator.mediaDevices?.enumerateDevices){try{const devices=await navigator.mediaDevices.enumerateDevices(),outputs=devices.filter(d=>d.kind==="audiooutput");select.replaceChildren(new Option("مخرج الصوت الافتراضي",""));outputs.forEach((d,i)=>select.add(new Option(d.label||("مخرج صوت "+(i+1)),d.deviceId)));select.hidden=outputs.length<2;}catch(e){select.hidden=true;}}
+   status("أنت داخل المكالمة.");
+  });
+  activeCallApi.addListener("participantJoined",()=>{if(activeCallInfo)activeCallInfo.peerJoined=true;$("callModalNote").textContent="Listening..";$("callNetworkState").textContent="انضم الطرف الآخر";status("انضم الطرف الآخر إلى المكالمة.");});
   activeCallApi.addListener("participantLeft",()=>{if(activeCallInfo){status("غادر الطرف الآخر المكالمة.");endCall(true);}});
+  activeCallApi.addListener("connectionInterrupted",()=>{$("callModalNote").textContent="Reconnecting…";$("callNetworkState").textContent="إعادة الاتصال";});
+  activeCallApi.addListener("connectionRestored",()=>{$("callModalNote").textContent="Listening..";$("callNetworkState").textContent="متصل";});
+  activeCallApi.addListener("connectionQualityChanged",event=>{$("callNetworkState").textContent=event?.connectionQuality==="good"?"اتصال جيد":event?.connectionQuality==="poor"?"اتصال ضعيف":"متصل";});
+  activeCallApi.addListener("audioMuteStatusChanged",event=>{const button=overlay.querySelector('[data-call-action="mute"]');if(!button)return;const muted=!!event?.muted;button.classList.toggle("is-active",muted);button.setAttribute("aria-pressed",String(muted));button.querySelector("small").textContent=muted?"تشغيل الميكروفون":"كتم";if(activeCallInfo)activeCallInfo.muted=muted;});
+  activeCallApi.addListener("videoMuteStatusChanged",event=>{const button=overlay.querySelector('[data-call-action="camera"]');if(!button)return;const muted=!!event?.muted;button.classList.toggle("is-active",muted);button.setAttribute("aria-pressed",String(muted));button.querySelector("small").textContent=muted?"تشغيل الكاميرا":"إيقاف الكاميرا";if(activeCallInfo)activeCallInfo.cameraMuted=muted;});
   activeCallApi.addListener("readyToClose",()=>endCall());
-  activeCallApi.addListener("errorOccurred",e=>{status("حدث خطأ في الاتصال: "+(e?.message||"تحقق من صلاحيات الكاميرا والميكروفون."),true);});
+  activeCallApi.addListener("errorOccurred",e=>{status("حدث خطأ في الاتصال: "+(e?.message||"تحقق من صلاحيات الكاميرا والميكروفون."),true);$("callModalNote").textContent="Connection error";});
  }catch(e){status("تعذر بدء المكالمة: "+e.message,true);await endCall();}
 }
 async function endCall(remoteEnded=false){
@@ -664,12 +698,13 @@ $("mobileBack").addEventListener("click",mobileBack);
 $("statusShortcut").addEventListener("click",()=>status("ميزة الحالات اليومية لم تُفعّل بعد."));
 $("newChatShortcut").addEventListener("click",()=>{const first=$("people").querySelector(".person");if(first)first.click();else status("لا يوجد أشخاص بعد. اطلب من صديقك فتح الموقع وكتابة اسمه.");});
 $("sidebarMenuButton").addEventListener("click",()=>{const menu=$("sidebarMenu");menu.hidden=!menu.hidden;$("sidebarMenuButton").setAttribute("aria-expanded",String(!menu.hidden));});
-$("sidebarProfile").addEventListener("click",()=>{$("sidebarMenu").hidden=true;openProfile();});
+$("sidebarProfile").addEventListener("click",()=>{$("sidebarMenu").hidden=true;window.openSettingsHub?.();});
+$("sidebarAccount")?.addEventListener("click",()=>{$("sidebarMenu").hidden=true;openProfile();});
 $("sidebarFavorites").addEventListener("click",()=>{$("sidebarMenu").hidden=true;$("favoritesToggle").click();});
 $("sidebarTheme").addEventListener("click",()=>{$("sidebarMenu").hidden=true;applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");});
 document.addEventListener("click",e=>{if(!$("sidebarMenu").hidden&&!$("sidebarMenu").contains(e.target)&&e.target!==$("sidebarMenuButton")){$("sidebarMenu").hidden=true;$("sidebarMenuButton").setAttribute("aria-expanded","false");}});
 $("profileOpen")?.addEventListener("click",openProfile);$("editName").addEventListener("click",openProfile);$("chatBackground").addEventListener("change",e=>{const all=JSON.parse(localStorage.getItem(BG_KEY)||"{}");if(selectedId){all[selectedId]=e.target.value==="custom"&&all[selectedId]?.type==="custom"?all[selectedId]:(e.target.value==="custom"?"classic":e.target.value);localStorage.setItem(BG_KEY,JSON.stringify(all));}applyChatBackground();});$("wallpaperImage").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;if(!selectedId){status("اختر محادثة أولًا لتخصيص خلفيتها.",true);return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status("اختر صورة JPG أو PNG أو WEBP.",true);return;}if(file.size>12*1024*1024){status("حجم الصورة كبير؛ اختر صورة أصغر من 12MB.",true);return;}const reader=new FileReader();reader.onerror=()=>status("تعذر قراءة الصورة المختارة.",true);reader.onload=()=>{const img=new Image();img.onerror=()=>status("تعذر فتح الصورة.",true);img.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let total=0,count=0;const step=Math.max(4,Math.floor(pixels.length/12000/4)*4);for(let i=0;i<pixels.length;i+=step){total+=(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2])/255;count++;}const dark=count?total/count<.48:false,data=canvas.toDataURL("image/jpeg",.78),all=JSON.parse(localStorage.getItem(BG_KEY)||"{}");all[selectedId]={type:"custom",data,dark};localStorage.setItem(BG_KEY,JSON.stringify(all));applyChatBackground();status("تم تطبيق الخلفية الخاصة وتنسيق ألوان الفقاعات تلقائيًا.");}catch(err){status("تعذر تجهيز الصورة؛ جرّب صورة أصغر.",true);}};img.src=String(reader.result);};reader.readAsDataURL(file);});$("muteChat").addEventListener("click",()=>{const all=JSON.parse(localStorage.getItem(MUTE_KEY)||"{}");if(!selectedId)return;all[selectedId]=!all[selectedId];localStorage.setItem(MUTE_KEY,JSON.stringify(all));$("muteChat").innerHTML=uiIcon(all[selectedId]?"bellOff":"bell")+" "+(all[selectedId]?"إلغاء كتم المحادثة":"كتم المحادثة");status(all[selectedId]?"تم كتم إشعارات هذه المحادثة على هذا الجهاز":"تم إلغاء كتم المحادثة");});$("profileClose").addEventListener("click",()=>$("profileModal").hidden=true);$("contactClose").addEventListener("click",()=>$("contactModal").hidden=true);$("chatAvatarButton").addEventListener("click",openContactProfile);$("contactMessageSearch").addEventListener("click",()=>{$("contactModal").hidden=true;const term=prompt("اكتب كلمة للبحث في المحادثة:");if(term){const found=messages.find(m=>(m.body||"").toLowerCase().includes(term.toLowerCase()));status(found?"تم العثور على رسالة مطابقة.":"لا توجد رسالة مطابقة.");}});$("themeModeToggle").addEventListener("click",()=>applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark"));$("messageSearchInput").addEventListener("input",e=>{messageSearchTerm=e.target.value.trim().toLocaleLowerCase();renderMessages();});$("imageViewerClose").addEventListener("click",closeImageViewer);$("imageViewer").addEventListener("click",e=>{if(e.target===$("imageViewer"))closeImageViewer();});$("profilePhotoInput").addEventListener("change",e=>{if(e.target.files?.[0])saveProfilePhoto(e.target.files[0]);e.target.value="";});$("favoritesToggle").addEventListener("click",()=>{const active=$("favoritesToggle").getAttribute("aria-pressed")!=="true";$("favoritesToggle").setAttribute("aria-pressed",String(active));$("favoritesToggle").innerHTML=uiIcon("star")+" "+(active?"عرض الكل":"المفضّلون");renderPeople();});$("themeSelect").addEventListener("change",e=>applyTheme(e.target.value));document.querySelectorAll("[data-theme-choice]").forEach(card=>card.addEventListener("click",()=>applyTheme(card.dataset.themeChoice)));
-document.querySelectorAll(".navitem").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.view;document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n===b));if(v==="settings"){openProfile();return;}if(v==="people"||v==="chats"){document.body.classList.remove("mobile-chat-open");if(v==="chats"){$("peopleSearch").value="";renderPeople();}else $("peopleSearch").focus({preventScroll:true});}}));
+document.querySelectorAll(".navitem").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.view;document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n===b));if(v==="settings"){window.openSettingsHub?.();return;}if(v==="people"||v==="chats"){document.body.classList.remove("mobile-chat-open");if(v==="chats"){$("peopleSearch").value="";renderPeople();}else $("peopleSearch").focus({preventScroll:true});}}));
 function openNameSetup(){$("displayNameInput").value=currentName();$("nameSetupError").hidden=true;$("nameSetup").hidden=false;$("displayNameInput").focus();}
 async function recordMissedIncomingCall(message,kind){
  const key="missed-"+String(message.id);if(handledCallOffers.has(key))return;handledCallOffers.add(key);
@@ -841,7 +876,7 @@ function setupMobileNavigation(){
  nav.querySelectorAll(".navitem").forEach(button=>button.addEventListener("click",()=>{
   nav.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n===button));
   if(button.dataset.view==="people"){document.body.classList.remove("mobile-chat-open");$("peopleSearch").blur();}
-  if(button.dataset.view==="settings"){openProfile();}
+  if(button.dataset.view==="settings"){window.openSettingsHub?.();}
  }));
 }
 function setupMobileKeyboard(){
