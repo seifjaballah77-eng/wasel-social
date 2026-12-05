@@ -105,6 +105,7 @@ function playPresetRingtone(preset){
 }
 async function startRingtone(){
  stopRingtone();
+ try{const preferences=JSON.parse(localStorage.getItem("seif-messages-settings-v1")||"{}");if(preferences.callRingtone===false)return;}catch(e){}
  const preset=localStorage.getItem(RINGTONE_KEY)||"classic";
  if(preset==="custom"){
   try{const clip=await getRingtoneClip();if(!clip?.blob)throw new Error("لم يتم حفظ مقطع مخصص بعد.");ringtoneObjectUrl=URL.createObjectURL(clip.blob);const audio=new Audio();audio.src=ringtoneObjectUrl;incomingRingtoneAudio=audio;audio.preload="auto";if(audio.readyState<1)await new Promise(resolve=>audio.addEventListener("loadedmetadata",resolve,{once:true}));audio.currentTime=clip.start||0;const finish=()=>{if(incomingRingtoneAudio!==audio)return;audio.currentTime=clip.start||0;audio.play().catch(()=>{});};audio.addEventListener("timeupdate",()=>{if(audio.currentTime>=(clip.end||clip.duration))finish();});audio.addEventListener("ended",finish);await audio.play();return;}catch(e){console.warn("Custom ringtone unavailable",e);localStorage.setItem(RINGTONE_KEY,"classic");}
@@ -133,7 +134,7 @@ function showIncomingCall(m,kind){
  if(activeCallInfo||incomingCallOffer||handledCallOffers.has(String(m.id)))return;
  const offerBits=(m.body||"").split("|");incomingCallOffer={id:m.id,callerId:m.sender_id,callerName:m.sender_name||"صديقك",kind,roomName:offerBits[4]||null,createdAt:m.created_at};
  const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallName").textContent=m.sender_name||"صديقك";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";const person=people.find(p=>p.user_id===m.sender_id),avatar=$("incomingCallAvatar");avatar.replaceChildren();if(person?.avatar_data&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.append(img);}else avatar.textContent=initials(m.sender_name);
- overlay.hidden=false;startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
+ overlay.hidden=false;try{const preferences=JSON.parse(localStorage.getItem("seif-messages-settings-v1")||"{}");if(preferences.callVibration&&navigator.vibrate)navigator.vibrate([320,160,320]);if(preferences.notifyCalls!==false&&"Notification" in window&&Notification.permission==="granted"&&document.visibilityState!=="visible")new Notification("مكالمة واردة على SEIF MESSAGES",{body:(m.sender_name||"صديقك")+" يتصل بك"});}catch(e){}startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
 }
 async function answerIncomingCall(accept){
  const offer=incomingCallOffer;if(!offer)return;
