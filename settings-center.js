@@ -135,7 +135,7 @@
   prefs[key]=value;savePrefs();
   if(key==="spellcheck"){const input=document.getElementById("messageText");if(input)input.spellcheck=!!value;}
   if(key==="notifyMessages"||key==="notifyGroups"||key==="notifyStatus"||key==="notifyCalls"){
-   localStorage.setItem("wasel-chat-notify-v1",Object.values(prefs).some((v,k)=>false)?"on":(prefs.notifyMessages||prefs.notifyGroups||prefs.notifyStatus||prefs.notifyCalls?"on":"off"));
+   localStorage.setItem("wasel-chat-notify-v1",(prefs.notifyMessages||prefs.notifyGroups||prefs.notifyStatus||prefs.notifyCalls)?"on":"off");
   }
   if(key==="outgoingSounds")localStorage.setItem("wasel-chat-sound-v1",value?"on":"off");
   if(key==="chatTheme"&&typeof window.applyMode==="function"){const mode=value==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):value;window.applyMode(mode);}
@@ -152,9 +152,10 @@
   else if(action==="devices"){alert("افتح محادثة مع شخص، ثم اضغط زر المكالمة الصوتية أو الفيديو. سيطلب المتصفح إذن الميكروفون أو الكاميرا.");}
  }
  function closeHub(){if(overlay)overlay.hidden=true;}
- window.openSettingsHub=function(){ensure();overlay.hidden=false;render(activePage);};
+ window.openSettingsHub=function(){ensure();prefs=readPrefs();const message=document.getElementById("messageText");if(message)message.spellcheck=!!prefs.spellcheck;const notify=document.getElementById("notifySetting");if(notify)notify.checked=!!(prefs.notifyMessages||prefs.notifyGroups||prefs.notifyStatus||prefs.notifyCalls);overlay.hidden=false;render(activePage);};
  window.closeSettingsHub=closeHub;
  document.addEventListener("keydown",event=>{
+  if(event.target&&event.target.id==="messageText"&&event.key==="Enter"&&!event.shiftKey&&prefs.enterToSend===false){event.preventDefault();return;}
   if(event.key==="Escape"){if(overlay&&!overlay.hidden){closeHub();event.preventDefault();return;}if(typeof window.mobileBack==="function"&&document.body.classList.contains("mobile-chat-open")){window.mobileBack();return;}}
   if(event.target&&/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;
   const ctrl=event.ctrlKey||event.metaKey,alt=event.altKey,shift=event.shiftKey;
