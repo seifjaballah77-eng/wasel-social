@@ -2729,3 +2729,12 @@ body:not(.dark-mode) .time-capsule-card{background:radial-gradient(ellipse at 5%
  .enhancement-tools{order:10;flex:1 0 100%;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .enhancement-tools button{width:100%;min-width:0;white-space:normal;line-height:1.35;padding:8px 6px}
 }
+
+
+/* Keep custom chat wallpaper fixed in the chat viewport while messages scroll */
+#chatLog[data-background="custom"]{
+  background-attachment:scroll!important;
+  background-repeat:no-repeat!important;
+  background-position:center center!important;
+  background-size:cover!important;
+}
