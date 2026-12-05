@@ -381,11 +381,8 @@ function terminateCallOnPageExit(){
    }).catch(()=>{});
   }catch(e){}
  }
- const apiInstance=activeCallApi;activeCallApi=null;
- if(apiInstance){
-  try{apiInstance.executeCommand("hangup");}catch(e){}
-  try{apiInstance.dispose();}catch(e){}
- }
+ const embed=activeCallApi;activeCallApi=null;
+ if(embed){try{embed.leaveRoom?.();}catch(e){}}
 }
 window.addEventListener("pagehide",terminateCallOnPageExit);
 window.addEventListener("beforeunload",terminateCallOnPageExit);
