@@ -512,6 +512,21 @@ async function loadPeople(){
   renderPeople();
  }catch(error){console.warn("Unread counters unavailable; keeping people list visible",error);}
 }
+const USER_NAME_PALETTE={
+ dark:["#00F5D4","#C084FC","#FBBF24","#FF7A90","#38BDF8"],
+ light:["#00897B","#7E22CE","#B45309","#E11D48","#0284C7"]
+};
+function userNameColor(user){
+ const key=String(user?.user_id||user?.display_name||"user");let hash=2166136261;
+ for(let i=0;i<key.length;i++){hash^=key.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ const palette=document.documentElement.dataset.mode==="light"?USER_NAME_PALETTE.light:USER_NAME_PALETTE.dark;
+ return palette[(hash>>>0)%palette.length];
+}
+function applyUserNameColor(element,user){
+ if(!element)return;
+ element.classList.add("user-name-color");
+ element.style.setProperty("--user-name-color",userNameColor(user));
+}
 function renderPeople(){
  const root=$("people");root.replaceChildren();const query=$("peopleSearch").value.trim().toLocaleLowerCase(),now=Date.now(),favorites=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]"),onlyFavorites=$("favoritesToggle")?.getAttribute("aria-pressed")==="true";
  const matches=people.filter(p=>(p.display_name||"").toLocaleLowerCase().includes(query)&&(!onlyFavorites||favorites.includes(p.user_id)));$("peopleCount").textContent=String(matches.length);
@@ -520,7 +535,7 @@ function renderPeople(){
   const isSeif=p.user_id===SEIF_ARABIC_ID;const online=now-new Date(p.last_seen).getTime()<90000,b=document.createElement("button");b.type="button";b.className="person"+(p.user_id===selectedId?" active":"")+(isSeif?" seif-owner-person":"");
   const av=document.createElement("span");av.className="avatar";if(p.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";av.appendChild(img);}else av.textContent=initials(p.display_name);
   const meta=document.createElement("span");meta.className="personmeta";
-  const top=document.createElement("span");top.className="person-topline";const strong=document.createElement("strong");strong.textContent=isSeif?"سيف":(p.display_name||"مستخدم")+(p.user_id===myId?" (أنت)":"");if(isSeif){strong.classList.add("seif-owner-name");}top.appendChild(strong);if(isSeif)addSeifCrown(top);if(p.is_verified){const verified=document.createElement("span");verified.className="seif-verified-badge "+(p.badge_type==="gold"?"is-gold":"is-blue");verified.textContent=p.badge_type==="gold"?"✦":"✓";verified.title=p.badge_type==="gold"?"توثيق ذهبي رسمي من إدارة Seif Messages":"توثيق أزرق من إدارة Seif Messages";verified.setAttribute("aria-label",verified.title);top.appendChild(verified);}
+  const top=document.createElement("span");top.className="person-topline";const strong=document.createElement("strong");strong.textContent=isSeif?"سيف":(p.display_name||"مستخدم")+(p.user_id===myId?" (أنت)":"");applyUserNameColor(strong,p);if(isSeif){strong.classList.add("seif-owner-name");}top.appendChild(strong);if(isSeif)addSeifCrown(top);if(p.is_verified){const verified=document.createElement("span");verified.className="seif-verified-badge "+(p.badge_type==="gold"?"is-gold":"is-blue");verified.textContent=p.badge_type==="gold"?"✦":"✓";verified.title=p.badge_type==="gold"?"توثيق ذهبي رسمي من إدارة Seif Messages":"توثيق أزرق من إدارة Seif Messages";verified.setAttribute("aria-label",verified.title);top.appendChild(verified);}
   const last=lastMessagesByUser[p.user_id];if(last){const tm=document.createElement("small");tm.className="person-time";tm.textContent=timeLabel(last.created_at);top.appendChild(tm);}
   const preview=document.createElement("span");preview.className="person-preview";const previewText=document.createElement("span");previewText.className="person-preview-text";
   if(last){previewText.textContent=messagePreviewText(last);if(last.sender_id===myId){const ticks=document.createElement("span");ticks.className="person-ticks";ticks.textContent=last.read_at?"✓✓":last.delivered_at?"✓✓":"✓";ticks.title=last.read_at?"تمت القراءة":last.delivered_at?"تم التسليم":"تم الإرسال";preview.appendChild(ticks);}}
@@ -545,7 +560,7 @@ function updateChatSubtitle(){
 async function selectPerson(id){
  if(!canContact(id)){contactRestrictionNotice();return;}
  if(id!==myId&&!await unlockChatIfNeeded(id))return;selectedId=id;if(document.visibilityState==="visible"&&id!==myId){unreadCounts[id]=0;}localStorage.setItem(SELECTED_KEY,id);if(window.matchMedia("(max-width: 620px)").matches&&!document.body.classList.contains("mobile-chat-open")){history.pushState({seifChatView:true},"",location.href);mobileChatHistoryActive=true;}document.body.classList.add("mobile-chat-open");const chatPanel=document.querySelector(".chat");if(chatPanel){chatPanel.classList.remove("is-entering");requestAnimationFrame(()=>{chatPanel.classList.add("is-entering");chatPanel.addEventListener("animationend",()=>chatPanel.classList.remove("is-entering"),{once:true});});}document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="people"));
- const p=people.find(x=>x.user_id===id);$("chatTitle").textContent=p?(id===myId?"ملاحظاتي":p.display_name):"المحادثة";updateChatSubtitle();
+ const p=people.find(x=>x.user_id===id);$("chatTitle").textContent=p?(id===myId?"ملاحظاتي":p.display_name):"المحادثة";if(p)applyUserNameColor($("chatTitle"),p);else $("chatTitle")?.classList.remove("user-name-color");updateChatSubtitle();
  applyChatBackground();const muteMap=JSON.parse(localStorage.getItem(MUTE_KEY)||"{}");$("muteChat").textContent=muteMap[id]?uiIcon("bellOff")+" إلغاء كتم المحادثة":uiIcon("bell")+" كتم المحادثة";$("chatAvatar").replaceChildren();if(p?.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";$("chatAvatar").appendChild(img);}else $("chatAvatar").textContent=initials(p?.display_name||"S");
  $("messageText").disabled=!p||id===myId;$("sendMessage").disabled=!p||id===myId;$("chatImage").disabled=!p||id===myId;$("cameraImage").disabled=!p||id===myId;$("chatDocument").disabled=!p||id===myId;$("chatAudio").disabled=!p||id===myId;
  status(id===myId?"هذه مساحتك الشخصية. اختر صديقك لإرسال رسالة.":"المحادثة مع "+(p?.display_name||"صديقك"));renderPeople();lastSignature="";await loadMessages();
