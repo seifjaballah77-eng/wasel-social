@@ -172,6 +172,7 @@ function ensureCallModal(){
   else if(action==="share"&&activeCallApi){try{activeCallApi.executeCommand("toggleShareScreen");}catch(e){status("مشاركة الشاشة غير متاحة في هذا الجهاز.",true);}}
  }));
  $("callAudioOutput").addEventListener("change",e=>{if(!activeCallApi||!e.target.value)return;try{activeCallApi.executeCommand("setAudioOutputDevice",e.target.value);}catch(error){status("لا يدعم مزود المكالمة تغيير مخرج الصوت في هذا المتصفح.",true);}});
+ $("callAudioOutput").hidden=true;
  return overlay;
 }
 function toggleMiniCall(force){
@@ -226,7 +227,7 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
  $("callModalNote").textContent=isIncoming?"جارٍ الانضمام إلى المكالمة…":"Calling";
  $("callDuration").textContent=isIncoming?"جارٍ الاتصال…":"جارٍ رنين هاتف الطرف الآخر…";
  $("callNetworkState").textContent="جارٍ إعداد الاتصال";
- const avatar=$("callAvatar");avatar.replaceChildren();
+ const avatar=$("callAvatar");avatar.hidden=false;avatar.replaceChildren();
  if(person.avatar_data&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.appendChild(img);}else avatar.textContent=initials(person.display_name);
  overlay.querySelector('[data-call-action="mute"]').classList.remove("is-active");
  overlay.querySelector('[data-call-action="mute"]').setAttribute("aria-pressed","false");
