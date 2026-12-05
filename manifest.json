@@ -1,7 +1,7 @@
 {
-  "name": "Seif Messages",
-  "short_name": "Seif Messages",
-  "description": "تطبيق Seif Messages — رسائل ومكالمات صوتية ومرئية بواجهة عربية سهلة",
+  "name": "wasel · Social",
+  "short_name": "wasel",
+  "description": "Wasel Social — منصة للتواصل والمشاركة والمراسلة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
