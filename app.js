@@ -125,7 +125,7 @@ function ensureIncomingCallModal(){
 }
 function showIncomingCall(m,kind){
  if(activeCallInfo||incomingCallOffer||handledCallOffers.has(String(m.id)))return;
- const offerBits=(m.body||"").split("|");incomingCallOffer={id:m.id,callerId:m.sender_id,callerName:m.sender_name||"صديقك",kind,roomName:offerBits[4]||null,createdAt:m.created_at};
+ const offerBits=(m.body||"").split("|");incomingCallOffer={id:m.id,callerId:m.sender_id,callerName:m.sender_name||"صديقك",kind,roomUrl:offerBits[4]||null,meetingId:offerBits[5]||null,createdAt:m.created_at};
  const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";
  overlay.hidden=false;startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
 }
@@ -134,9 +134,9 @@ async function answerIncomingCall(accept){
  incomingCallOffer=null;handledCallOffers.add(String(offer.id));stopRingtone();const overlay=$("incomingCallModal");if(overlay)overlay.hidden=true;
  try{
   const result=accept?"accepted":"declined";
-  await api("wasel_chat_messages?id=eq."+encodeURIComponent(offer.id)+"&recipient_id=eq."+encodeURIComponent(myId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,offer.kind,result,String(Date.now())].join("|")})});
+  await api("wasel_chat_messages?id=eq."+encodeURIComponent(offer.id)+"&recipient_id=eq."+encodeURIComponent(myId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,offer.kind,result,String(Date.now()),offer.roomUrl||"",offer.meetingId||""].join("|")})});
  }catch(e){console.warn("Could not update call request",e);}
- if(accept){await selectPerson(offer.callerId);await startCall(offer.kind,true,offer.roomName,offer.id);}
+ if(accept){await selectPerson(offer.callerId);await startCall(offer.kind,true,offer.roomUrl,offer.id,offer.meetingId);}
  else{status("تم رفض المكالمة.");}
 }
 function formatCallDuration(seconds){const n=Math.max(0,Number(seconds)||0);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
@@ -168,11 +168,77 @@ function toggleMiniCall(force){
  const button=overlay.querySelector(".call-mini-toggle");
  if(button){button.textContent=minimized?"تكبير":"تصغير";button.setAttribute("aria-label",minimized?"تكبير نافذة المكالمة":"تصغير نافذة المكالمة");}
 }
-function loadJitsiScript(){
- if(window.JitsiMeetExternalAPI)return Promise.resolve();
- if(callScriptPromise)return callScriptPromise;
- callScriptPromise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://meet.jit.si/external_api.js";script.async=true;script.onload=()=>window.JitsiMeetExternalAPI?resolve():reject(new Error("تعذر تحميل مكتبة الاتصال."));script.onerror=()=>reject(new Error("تعذر الوصول إلى خدمة الاتصال. تحقق من الإنترنت."));document.head.appendChild(script);});
- return callScriptPromise;
+let wherebyEmbedPromise=null,callAuthClient=null,callAuthLoading=null;
+function loadWherebyEmbed(){
+ if(customElements.get("whereby-embed"))return Promise.resolve();
+ if(wherebyEmbedPromise)return wherebyEmbedPromise;
+ wherebyEmbedPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.srv.whereby.com/embed/v3-embed.js";
+  script.type="module";
+  script.onload=()=>customElements.whenDefined("whereby-embed").then(resolve).catch(()=>reject(new Error("تعذر تهيئة واجهة Whereby.")));
+  script.onerror=()=>reject(new Error("تعذر تحميل خدمة Whereby. تحقق من الإنترنت."));
+  document.head.appendChild(script);
+ });
+ return wherebyEmbedPromise;
+}
+async function ensureCallAuthSession(){
+ if(callAuthClient)return getCallSession();
+ if(callAuthLoading)return callAuthLoading;
+ callAuthLoading=(async()=>{
+  if(!window.supabase?.createClient){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js";
+    script.crossOrigin="anonymous";
+    script.onload=()=>window.supabase?.createClient?resolve():reject(new Error("تعذر تحميل مكتبة التحقق الآمن."));
+    script.onerror=()=>reject(new Error("تعذر تحميل مكتبة التحقق الآمن."));
+    document.head.appendChild(script);
+   });
+  }
+  callAuthClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"seif-call-auth-v1"}
+  });
+  return getCallSession();
+ })();
+ return callAuthLoading;
+}
+async function getCallSession(){
+ let {data,error}=await callAuthClient.auth.getSession();
+ if(error)throw error;
+ if(!data.session||data.session.user?.is_anonymous!==true){
+  await callAuthClient.auth.signOut();
+  const created=await callAuthClient.auth.signInAnonymously();
+  if(created.error)throw new Error("تعذر إنشاء جلسة مكالمة آمنة. تأكد من تفعيل Anonymous Sign-Ins في Supabase.");
+  data={session:created.data.session};
+ }
+ if(!data.session?.access_token)throw new Error("تعذر الحصول على جلسة المكالمة الآمنة.");
+ return data.session;
+}
+async function createWherebyRoom(kind,peerId){
+ const session=await ensureCallAuthSession();
+ const requestId=crypto.randomUUID();
+ const response=await fetch(SUPABASE_URL+"/functions/v1/create-whereby-room",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+  body:JSON.stringify({kind,peer_user_id:peerId,request_id:requestId})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"تعذر إنشاء غرفة المكالمة.");
+ if(!result.roomUrl||!result.meetingId)throw new Error("لم تصل بيانات غرفة المكالمة بشكل صحيح.");
+ return result;
+}
+async function endWherebyRoom(meetingId){
+ if(!meetingId)return;
+ const session=await ensureCallAuthSession();
+ const response=await fetch(SUPABASE_URL+"/functions/v1/end-whereby-room",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+  body:JSON.stringify({meeting_id:meetingId})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"تعذر إنهاء غرفة Whereby.");
+ return result;
 }
 async function testCallConnection(kind){
  if(!navigator.mediaDevices?.getUserMedia){status("هذا المتصفح لا يدعم اختبار الميكروفون والكاميرا عبر اتصال آمن HTTPS.",true);return false;}
@@ -182,7 +248,7 @@ async function testCallConnection(kind){
   stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==="video"});
   const audioOk=stream.getAudioTracks().some(t=>t.readyState==="live");
   const videoOk=kind!=="video"||stream.getVideoTracks().some(t=>t.readyState==="live");
-  await loadJitsiScript();
+  await loadWherebyEmbed();
   stream.getTracks().forEach(t=>t.stop());stream=null;
   const summary="نتيجة الاختبار:\nالميكروفون: "+(audioOk?"جاهز":"غير متاح")+"\n"+(kind==="video"?"الكاميرا: "+(videoOk?"جاهزة":"غير متاحة")+"\n":"")+"خدمة الاتصال: تم تحميلها بنجاح.\n\nهل تريد بدء المكالمة؟";
   if(!audioOk||!videoOk){alert(summary);return false;}
@@ -193,26 +259,34 @@ async function testCallConnection(kind){
   status(message,true);alert(message+"\nتحقق من أذونات الموقع والأجهزة ثم أعد المحاولة.");return false;
  }
 }
-async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOfferId=null){
+async function startCall(kind,isIncoming=false,sharedRoomUrl=null,incomingOfferId=null,sharedMeetingId=null){
  if(selectedId&&!canContact(selectedId)){contactRestrictionNotice();return;}
  if(!selectedId||selectedId===myId){status("اختر صديقًا من قائمة الأشخاص أولًا.",true);return;}
  const person=people.find(p=>p.user_id===selectedId);if(!person){status("لم يتم العثور على جهة الاتصال. حدّث قائمة الأشخاص أولًا.",true);return;}
  if(activeCallApi||activeCallInfo){status("هناك مكالمة جارية بالفعل.",true);return;}
  if(!isIncoming&&!await testCallConnection(kind)){status("تم إلغاء المكالمة قبل الاتصال.",true);return;}
  const peerId=selectedId;
- const roomName=sharedRoomName||("seifmessages-"+[myId,peerId].sort().join("-")+"-"+crypto.randomUUID());
+ let roomUrl=sharedRoomUrl,meetingId=sharedMeetingId;
+ if(!isIncoming){
+  try{
+   status("جارٍ إنشاء غرفة مكالمة آمنة…");
+   const room=await createWherebyRoom(kind,peerId);
+   roomUrl=room.roomUrl;meetingId=room.meetingId;
+  }catch(e){status(e.message||"تعذر إنشاء غرفة المكالمة.",true);return;}
+ }
+ if(!roomUrl){status("رابط غرفة المكالمة غير متاح. اطلب مكالمة جديدة.",true);return;}
  let offerMessageId=incomingOfferId||null;
  if(!isIncoming){
   try{
-   const inserted=await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName()||"مستخدم",recipient_id:peerId,body:[CALL_OFFER_PREFIX,kind,"ringing",String(Date.now()),roomName].join("|"),image_data:null})});
+   const inserted=await api("wasel_chat_messages",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({room_id:ROOM,sender_id:myId,sender_name:currentName()||"مستخدم",recipient_id:peerId,body:[CALL_OFFER_PREFIX,kind,"ringing",String(Date.now()),roomUrl,meetingId].join("|"),image_data:null})});
    offerMessageId=inserted?.[0]?.id||null;
-  }catch(e){status("تعذر إرسال طلب المكالمة: "+e.message,true);return;}
+  }catch(e){status("تعذر إرسال طلب المكالمة: "+e.message,true);try{await endWherebyRoom(meetingId);}catch(_){}return;}
  }
  const overlay=ensureCallModal();overlay.hidden=false;overlay.classList.remove("is-minimized");
  $("callModalTitle").textContent=(kind==="video"?"مكالمة فيديو مع ":"مكالمة صوتية مع ")+(person.display_name||"صديقك");
- $("callModalNote").textContent=isIncoming?"تم قبول المكالمة، جارٍ الانضمام…":"جارٍ الرنين لدى الطرف الآخر. انتظر قبول المكالمة…";
+ $("callModalNote").textContent=isIncoming?"جارٍ الانضمام إلى المكالمة…":"تم إرسال طلب المكالمة؛ جارٍ انتظار الرد…";
  const mount=$("jitsiMount");mount.replaceChildren();status(isIncoming?"جارٍ الانضمام إلى المكالمة…":"تم إرسال طلب المكالمة؛ جارٍ الاتصال…");
- activeCallInfo={peerId,peerName:person.display_name||"صديقك",kind,roomName,offerMessageId,startedAt:Date.now(),joinedAt:0,peerJoined:false,saved:false};
+ activeCallInfo={peerId,peerName:person.display_name||"صديقك",kind,roomUrl,meetingId,offerMessageId,startedAt:Date.now(),joinedAt:0,peerJoined:false,saved:false,isRoomOwner:!isIncoming};
  clearInterval(callSignalTimer);callSignalTimer=null;
  if(offerMessageId){
   callSignalTimer=setInterval(async()=>{
@@ -224,35 +298,70 @@ async function startCall(kind,isIncoming=false,sharedRoomName=null,incomingOffer
      status("أنهى الطرف الآخر المكالمة.");
      await endCall(true);return;
     }
+    if(bits[2]==="accepted"&&!info.peerJoined){
+     info.peerJoined=true;$("callModalNote").textContent="قبل صديقك المكالمة. يمكنكما التحدث الآن.";
+    }
     if(bits[2]==="declined"||bits[2]==="missed"){
      status(bits[2]==="declined"?"رفض الطرف الآخر المكالمة.":"لم يتم الرد على المكالمة.",true);
      await endCall(true);return;
     }
     if(!info.peerJoined&&Date.now()-info.startedAt>45000){
      status("انتهت مهلة انتظار رد الطرف الآخر.",true);
-     try{await api("wasel_chat_messages?id=eq."+encodeURIComponent(offerMessageId)+"&recipient_id=eq."+encodeURIComponent(peerId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"missed",String(Date.now())].join("|")})});}catch(e){}
+     try{await api("wasel_chat_messages?id=eq."+encodeURIComponent(offerMessageId)+"&recipient_id=eq."+encodeURIComponent(peerId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"missed",String(Date.now()),info.roomUrl,info.meetingId].join("|")})});}catch(e){}
      await endCall();
     }
-   }catch(e){console.warn("Call signaling check failed",e);}
+   }catch(e){console.warn("Call signal check failed",e);}
   },2500);
  }
  try{
-  await loadJitsiScript();
+  await loadWherebyEmbed();
   if(overlay.hidden||!activeCallInfo)return;
-  activeCallApi=new window.JitsiMeetExternalAPI("meet.jit.si",{roomName,width:"100%",height:"100%",parentNode:mount,lang:"ar",userInfo:{displayName:currentName()||"مستخدم"},configOverwrite:{startWithAudioMuted:false,startWithVideoMuted:kind==="audio",prejoinConfig:{enabled:false},disableDeepLinking:true,p2p:{enabled:true},audioQuality:{stereo:false,opusMaxAverageBitrate:24000,enableOpusDtx:true}},interfaceConfigOverwrite:{TOOLBAR_BUTTONS:kind==="audio"?["microphone","desktop"]:["microphone","camera","desktop"],SHOW_JITSI_WATERMARK:false,SHOW_WATERMARK_FOR_GUESTS:false}});
-  activeCallApi.addListener("videoConferenceJoined",()=>{if(activeCallInfo)activeCallInfo.joinedAt=Date.now();status("أنت داخل المكالمة.");$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(0);clearInterval(callClockTimer);callClockTimer=setInterval(()=>{if(activeCallInfo&&activeCallInfo.joinedAt)$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(Math.floor((Date.now()-activeCallInfo.joinedAt)/1000));},1000);});
-  activeCallApi.addListener("participantJoined",()=>{if(activeCallInfo)activeCallInfo.peerJoined=true;$("callModalNote").textContent="انضم صديقك إلى المكالمة.";status("انضم الطرف الآخر إلى المكالمة.");});
-  activeCallApi.addListener("participantLeft",()=>{if(activeCallInfo){status("غادر الطرف الآخر المكالمة.");endCall(true);}});
-  activeCallApi.addListener("readyToClose",()=>endCall());
-  activeCallApi.addListener("errorOccurred",e=>{status("حدث خطأ في الاتصال: "+(e?.message||"تحقق من صلاحيات الكاميرا والميكروفون."),true);});
+  const embed=document.createElement("whereby-embed");
+  embed.setAttribute("room",roomUrl);
+  embed.setAttribute("displayName",(currentName()||"مستخدم").slice(0,100));
+  embed.setAttribute("screenshare","on");
+  embed.setAttribute("chat","off");
+  embed.setAttribute("people","on");
+  embed.setAttribute("participantCount","on");
+  if(kind==="audio")embed.setAttribute("video","off");
+  embed.addEventListener("join",()=>{
+   if(!activeCallInfo)return;
+   activeCallInfo.joinedAt=Date.now();status("أنت داخل المكالمة.");
+   $("callModalNote").textContent="مدة المكالمة "+formatCallDuration(0);
+   clearInterval(callClockTimer);
+   callClockTimer=setInterval(()=>{if(activeCallInfo&&activeCallInfo.joinedAt)$("callModalNote").textContent="مدة المكالمة "+formatCallDuration(Math.floor((Date.now()-activeCallInfo.joinedAt)/1000));},1000);
+  });
+  embed.addEventListener("participant_join",()=>{
+   if(activeCallInfo){activeCallInfo.peerJoined=true;$("callModalNote").textContent="انضم صديقك إلى المكالمة.";}
+  });
+  embed.addEventListener("participant_leave",()=>{
+   if(activeCallInfo&&activeCallInfo.peerJoined){status("غادر الطرف الآخر المكالمة.");endCall(true);}
+  });
+  embed.addEventListener("connection_status_change",event=>{
+   if(event.detail?.status==="unstable")status("الاتصال غير مستقر؛ نحاول استعادته…",true);
+   else if(event.detail?.status==="stable")status("عاد الاتصال بشكل مستقر.");
+  });
+  embed.addEventListener("leave",()=>{
+   if(activeCallInfo)endCall();
+  });
+  activeCallApi=embed;
+  mount.replaceChildren(embed);
  }catch(e){status("تعذر بدء المكالمة: "+e.message,true);await endCall();}
 }
 async function endCall(remoteEnded=false){
  const info=activeCallInfo;activeCallInfo=null;clearInterval(callClockTimer);callClockTimer=null;clearInterval(callSignalTimer);callSignalTimer=null;
- if(info?.offerMessageId&&!remoteEnded){try{await api("wasel_chat_messages?id=eq."+encodeURIComponent(info.offerMessageId)+"&room_id=eq."+encodeURIComponent(ROOM),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"ended",String(Date.now())].join("|")})});}catch(error){console.warn("Could not notify the other participant that the call ended",error);}}
- const apiInstance=activeCallApi;activeCallApi=null;
- if(apiInstance){try{apiInstance.executeCommand("hangup");}catch(e){}try{apiInstance.dispose();}catch(e){}}
- const overlay=$("callModal");if(overlay){overlay.hidden=true;overlay.classList.remove("is-minimized");}const mount=$("jitsiMount");if(mount)mount.replaceChildren();
+ if(info?.offerMessageId&&!remoteEnded){
+  try{await api("wasel_chat_messages?id=eq."+encodeURIComponent(info.offerMessageId)+"&room_id=eq."+encodeURIComponent(ROOM),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({body:[CALL_OFFER_PREFIX,info.kind,"ended",String(Date.now()),info.roomUrl||"",info.meetingId||""].join("|")})});}
+  catch(error){console.warn("Could not notify the other participant that the call ended",error);}
+ }
+ const embed=activeCallApi;activeCallApi=null;
+ if(embed){try{embed.leaveRoom?.();}catch(e){}}
+ if(info?.isRoomOwner&&info.meetingId){
+  try{await endWherebyRoom(info.meetingId);}
+  catch(e){console.warn("Whereby room cleanup failed; it will expire automatically.",e);}
+ }
+ const overlay=$("callModal");if(overlay){overlay.hidden=true;overlay.classList.remove("is-minimized");}
+ const mount=$("jitsiMount");if(mount)mount.replaceChildren();
  if(info)await saveCallLog(info);
  status("انتهت المكالمة.");
 }
@@ -1075,7 +1184,7 @@ function installFloatingActions(){
   case "attach":$("attachmentToggle")?.click();break;
   case "audio":$("voiceCall")?.click();break;
   case "video":$("videoCall")?.click();break;
-  case "share":if(activeCallApi){activeCallApi.executeCommand("toggleShareScreen");}else{status("ابدأ مكالمة أولًا ثم استخدم مشاركة الشاشة.",true);}break;
+  case "share":if(activeCallApi?.toggleScreenshare){activeCallApi.toggleScreenshare();}else{status("مشاركة الشاشة غير متاحة الآن. ابدأ مكالمة أولًا.",true);}break;
   case "history":openCallsHistory();break;
   case "admin":document.getElementById("seifAdminButton")?.click();break;
   case "profile":openProfile();break;
