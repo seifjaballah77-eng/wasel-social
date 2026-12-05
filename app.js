@@ -132,7 +132,7 @@ function ensureIncomingCallModal(){
 function showIncomingCall(m,kind){
  if(activeCallInfo||incomingCallOffer||handledCallOffers.has(String(m.id)))return;
  const offerBits=(m.body||"").split("|");incomingCallOffer={id:m.id,callerId:m.sender_id,callerName:m.sender_name||"صديقك",kind,roomName:offerBits[4]||null,createdAt:m.created_at};
- const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallName").textContent=m.sender_name||"صديقك";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";const person=people.find(p=>p.user_id===m.sender_id),avatar=$("incomingCallAvatar");avatar.replaceChildren();if(person?.avatar_data&&/^data:image\\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.append(img);}else avatar.textContent=initials(m.sender_name);
+ const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallName").textContent=m.sender_name||"صديقك";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";const person=people.find(p=>p.user_id===m.sender_id),avatar=$("incomingCallAvatar");avatar.replaceChildren();if(person?.avatar_data&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.append(img);}else avatar.textContent=initials(m.sender_name);
  overlay.hidden=false;startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
 }
 async function answerIncomingCall(accept){
