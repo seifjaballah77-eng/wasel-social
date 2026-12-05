@@ -1246,6 +1246,7 @@ async function logoutSocialAccount(){
 }
 function setupSocialAuthUI(){
  if($("authForm").dataset.ready)return;$("authForm").dataset.ready="1";
+ if(!document.body.dataset.smokeEffects){document.body.dataset.smokeEffects="1";document.addEventListener("pointerdown",event=>{const button=event.target.closest("button,.social-primary,.auth-submit,.auth-facebook");if(!button||button.disabled||button.closest(".social-reels-stage"))return;const rect=button.getBoundingClientRect(),x=event.clientX||rect.left+rect.width/2,y=event.clientY||rect.top+rect.height/2,puff=document.createElement("span");puff.className="wasel-smoke-puff";puff.style.left=x+"px";puff.style.top=y+"px";document.body.append(puff);setTimeout(()=>puff.remove(),850);},{passive:true});}
  setSocialAuthMode("login");
  $("authModeToggle").addEventListener("click",()=>setSocialAuthMode(socialAuthMode==="login"?"signup":"login"));
  $("authForm").addEventListener("submit",async e=>{
