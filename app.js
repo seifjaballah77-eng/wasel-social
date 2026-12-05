@@ -113,20 +113,26 @@ async function startRingtone(){
 }
 function ensureIncomingCallModal(){
  let overlay=$("incomingCallModal");if(overlay)return overlay;
- overlay=document.createElement("div");overlay.id="incomingCallModal";overlay.className="modal-overlay incoming-call-overlay";overlay.hidden=true;
- const card=document.createElement("section");card.className="incoming-call-card";
- const icon=document.createElement("div");icon.className="incoming-call-icon";icon.textContent="☎";
- const title=document.createElement("h2");title.id="incomingCallTitle";title.textContent="مكالمة واردة";
- const note=document.createElement("p");note.id="incomingCallNote";note.textContent="يتصل بك صديقك";
- const actions=document.createElement("div");actions.className="incoming-call-actions";
- const decline=document.createElement("button");decline.type="button";decline.className="decline-call";decline.textContent="رفض";decline.addEventListener("click",()=>answerIncomingCall(false));
- const accept=document.createElement("button");accept.type="button";accept.className="accept-call";accept.textContent="قبول";accept.addEventListener("click",()=>answerIncomingCall(true));
- actions.append(decline,accept);card.append(icon,title,note,actions);overlay.append(card);document.body.append(overlay);return overlay;
+ const style=document.createElement("style");style.id="seifIncomingCallStyles";style.textContent='.seif-incoming-call{z-index:245;padding:0;background:radial-gradient(ellipse at 50% 42%,rgba(17,105,157,.45),transparent 45%),linear-gradient(160deg,#0d2436,#08588a)}.seif-incoming-card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(45px + env(safe-area-inset-top)) 24px calc(42px + env(safe-area-inset-bottom));color:#fff;background:transparent;text-align:center}.seif-incoming-brand{font-size:12px;font-weight:800;letter-spacing:.16em;color:#d7e9f4}.seif-incoming-avatar{width:clamp(150px,28vw,220px);height:clamp(150px,28vw,220px);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#7d8a5a,#304b4d);border:4px solid #ffffff35;box-shadow:0 0 0 16px #ffffff0c,0 24px 80px #0005;font-size:58px;font-weight:800}.seif-incoming-avatar img{width:100%;height:100%;object-fit:cover}.seif-incoming-title{font-size:15px;color:#c6dce8}.seif-incoming-name{margin:9px 0;font-size:clamp(24px,5vw,34px)}.seif-incoming-note{font-size:14px;color:#d6e6ef}.seif-incoming-actions{display:flex;align-items:center;justify-content:center;gap:clamp(45px,18vw,130px);width:100%}.seif-incoming-action{width:76px;height:76px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 12px 32px #0004}.seif-incoming-action.accept{background:#16a879}.seif-incoming-action.decline{background:#b83b4a}.seif-incoming-action span{display:block;margin-top:3px}.seif-incoming-action:hover{filter:brightness(1.1);transform:translateY(-2px)}';
+ document.head.appendChild(style);
+ overlay=document.createElement("div");overlay.id="incomingCallModal";overlay.className="modal-overlay incoming-call-overlay seif-incoming-call";overlay.hidden=true;
+ const card=document.createElement("section");card.className="incoming-call-card seif-incoming-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+ const brand=document.createElement("div");brand.className="seif-incoming-brand";brand.textContent="SEIF MESSAGES";
+ const main=document.createElement("div");main.className="seif-incoming-main";
+ const title=document.createElement("div");title.id="incomingCallTitle";title.className="seif-incoming-title";title.textContent="مكالمة واردة";
+ const avatar=document.createElement("div");avatar.id="incomingCallAvatar";avatar.className="seif-incoming-avatar";avatar.textContent="S";
+ const name=document.createElement("h2");name.id="incomingCallName";name.className="seif-incoming-name";name.textContent="جهة اتصال";
+ const note=document.createElement("p");note.id="incomingCallNote";note.className="seif-incoming-note";note.textContent="يتصل بك الآن…";
+ main.append(title,avatar,name,note);
+ const actions=document.createElement("div");actions.className="seif-incoming-actions";
+ const decline=document.createElement("button");decline.type="button";decline.className="seif-incoming-action decline";decline.textContent="رفض";decline.addEventListener("click",()=>answerIncomingCall(false));
+ const accept=document.createElement("button");accept.type="button";accept.className="seif-incoming-action accept";accept.textContent="قبول";accept.addEventListener("click",()=>answerIncomingCall(true));
+ actions.append(decline,accept);card.append(brand,main,actions);overlay.append(card);document.body.append(overlay);return overlay;
 }
 function showIncomingCall(m,kind){
  if(activeCallInfo||incomingCallOffer||handledCallOffers.has(String(m.id)))return;
  const offerBits=(m.body||"").split("|");incomingCallOffer={id:m.id,callerId:m.sender_id,callerName:m.sender_name||"صديقك",kind,roomName:offerBits[4]||null,createdAt:m.created_at};
- const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";
+ const overlay=ensureIncomingCallModal();$("incomingCallTitle").textContent=kind==="video"?"مكالمة فيديو واردة":"مكالمة صوتية واردة";$("incomingCallName").textContent=m.sender_name||"صديقك";$("incomingCallNote").textContent=(m.sender_name||"صديقك")+" يتصل بك…";const person=people.find(p=>p.user_id===m.sender_id),avatar=$("incomingCallAvatar");avatar.replaceChildren();if(person?.avatar_data&&/^data:image\\/(png|jpeg|webp|gif);base64,/i.test(person.avatar_data)){const img=document.createElement("img");img.src=person.avatar_data;img.alt="";avatar.append(img);}else avatar.textContent=initials(m.sender_name);
  overlay.hidden=false;startRingtone();status("مكالمة واردة من "+(m.sender_name||"صديقك"));
 }
 async function answerIncomingCall(accept){
