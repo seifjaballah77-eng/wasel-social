@@ -262,3 +262,8 @@ do $$ begin
     alter table public.wasel_chat_people add constraint wasel_chat_people_badge_type_check check (badge_type in ('gold','blue'));
   end if;
 end $$;
+
+-- Synced message pin and live recording/typing label.
+alter table public.wasel_chat_messages add column if not exists pinned_at timestamptz;
+alter table public.wasel_chat_people add column if not exists presence_mode text not null default 'online' check (presence_mode in ('online','typing','recording'));
+create index if not exists wasel_chat_messages_pinned_idx on public.wasel_chat_messages(room_id, recipient_id, pinned_at) where pinned_at is not null and deleted_at is null;
