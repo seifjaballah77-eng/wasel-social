@@ -8,7 +8,7 @@ const PHOTO_KEY = "wasel-chat-photo-v1", SOUND_KEY = "wasel-chat-sound-v1", NOTI
 const API = SUPABASE_URL + "/rest/v1/";
 let myId = localStorage.getItem(ID_KEY) || crypto.randomUUID();
 localStorage.setItem(ID_KEY,myId);
-let lastMessagesByUser={},people=[],selectedId=localStorage.getItem(SELECTED_KEY)||null,messages=[],unreadCounts={},lastSignature="",polling=false,replyTo=null,typingTimer=null,lastIncomingId=0,notifiedIds=new Set(),messageSearchTerm="",messageSearchMatches=[],messageSearchIndex=0;
+let lastMessagesByUser={},people=[],myUserNumber="",selectedId=localStorage.getItem(SELECTED_KEY)||null,messages=[],unreadCounts={},lastSignature="",polling=false,replyTo=null,typingTimer=null,lastIncomingId=0,notifiedIds=new Set(),messageSearchTerm="",messageSearchMatches=[],messageSearchIndex=0;
 const animatedMessageIds=new Set();
 const headers={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};
 const MODERATION_URL = SUPABASE_URL + "/functions/v1/wasel-moderation";
@@ -500,12 +500,12 @@ async function savePresence(){
  await api("wasel_chat_people?on_conflict=user_id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(presence)});
 }
 async function loadPeople(){
- people=await api("wasel_chat_people?select=user_id,display_name,last_seen,room_id,avatar_data,is_typing,typing_to,presence_mode,is_verified,badge_type,is_hidden&room_id=eq."+ROOM+"&order=last_seen.desc&limit=300");if(!window.seifIsOwner){const hiddenForMe=new Set(window.seifHiddenFromViewer||[]);people=people.filter(p=>(!p.is_hidden||p.user_id===myId)&&(!hiddenForMe.has(p.user_id)||p.user_id===myId));}if(selectedId&&selectedId!==myId&&!window.seifIsOwner&&!people.some(p=>p.user_id===selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();}if(myId===DOTS_ACCOUNT_ID||myId===ROUA_ID)people=people.filter(p=>!((myId===DOTS_ACCOUNT_ID&&p.user_id===ROUA_ID)||(myId===ROUA_ID&&p.user_id===DOTS_ACCOUNT_ID)));
+ people=await api("wasel_chat_people?select=user_id,user_number,display_name,last_seen,room_id,avatar_data,is_typing,typing_to,presence_mode,is_verified,badge_type,is_hidden&room_id=eq."+ROOM+"&order=last_seen.desc&limit=300");if(!window.seifIsOwner){const hiddenForMe=new Set(window.seifHiddenFromViewer||[]);people=people.filter(p=>(!p.is_hidden||p.user_id===myId)&&(!hiddenForMe.has(p.user_id)||p.user_id===myId));}if(selectedId&&selectedId!==myId&&!window.seifIsOwner&&!people.some(p=>p.user_id===selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();}if(myId===DOTS_ACCOUNT_ID||myId===ROUA_ID)people=people.filter(p=>!((myId===DOTS_ACCOUNT_ID&&p.user_id===ROUA_ID)||(myId===ROUA_ID&&p.user_id===DOTS_ACCOUNT_ID)));myUserNumber=String(people.find(p=>p.user_id===myId)?.user_number||"");
  try{const recent=await api("wasel_chat_messages?select=id,sender_id,recipient_id,body,image_data,created_at,read_at,delivered_at,deleted_at,room_id&room_id=eq."+ROOM+"&order=created_at.desc&limit=1000");lastMessagesByUser={};for(const m of recent){const other=m.sender_id===myId?m.recipient_id:m.sender_id;if(!other||other===myId||lastMessagesByUser[other])continue;lastMessagesByUser[other]=m;}}catch(e){console.warn("Last-message previews unavailable",e);lastMessagesByUser={};}
  // Render the people list before loading optional unread counters. A message-query
  // failure must never make the entire people directory disappear.
  unreadCounts={};
- renderPeople();updateChatSubtitle();
+ renderPeople();updateChatSubtitle();showUserCelebration();
  try{
   const unread=await api("wasel_chat_messages?select=id,sender_id&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null&deleted_at=is.null&room_id=eq."+ROOM+"&limit=1000");
   unreadCounts={};for(const m of unread)unreadCounts[m.sender_id]=(unreadCounts[m.sender_id]||0)+1;
@@ -528,13 +528,9 @@ function applyUserNameColor(element,user){
  element.style.setProperty("--user-name-color",userNameColor(user));
 }
 const USER_CELEBRATION_PREFIX="seif-user-celebration-v1:";
-function stableUserDisplayNumber(){
- let hash=2166136261;const source=String(myId||"").replace(/-/g,"");
- for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
- return String(1000000+((hash>>>0)%9000000));
-}
+function stableUserDisplayNumber(){return myUserNumber;}
 function showUserCelebration(){
- if(!currentName())return;
+ if(!currentName()||!myUserNumber)return;
  const seenKey=USER_CELEBRATION_PREFIX+myId;
  if(localStorage.getItem(seenKey)==="1"||document.getElementById("seifUserCelebration"))return;
  const overlay=document.createElement("div");overlay.id="seifUserCelebration";overlay.className="seif-celebration-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","seifCelebrationTitle");
