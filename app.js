@@ -760,12 +760,12 @@ function applyChatBackground(){
  const all=JSON.parse(localStorage.getItem(BG_KEY)||"{}");
  const saved=selectedId?all[selectedId]||"classic":"classic";
  const log=$("chatLog"),picker=$("chatBackground"),note=$("wallpaperNote");
- log.style.backgroundImage="";log.style.backgroundSize="";log.style.backgroundPosition="";
+ log.style.backgroundImage="";log.style.backgroundSize="";log.style.backgroundPosition="";log.style.backgroundAttachment="";
  ["--wall-bubble-sent","--wall-bubble-received","--wall-text","--wall-stamp"].forEach(k=>log.style.removeProperty(k));
  if(saved&&typeof saved==="object"&&saved.type==="custom"&&saved.data){
   log.dataset.background="custom";log.style.backgroundColor=saved.dark?"#101820":"#e8e6e2";
   log.style.backgroundImage="linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),url('"+saved.data+"')";
-  log.style.backgroundSize="cover";log.style.backgroundPosition="center";
+  log.style.backgroundSize="cover";log.style.backgroundPosition="center";log.style.backgroundAttachment="scroll";
   if(saved.dark){log.style.setProperty("--wall-bubble-sent","#145a49");log.style.setProperty("--wall-bubble-received","rgba(28,39,51,.96)");log.style.setProperty("--wall-text","#f5f7fa");log.style.setProperty("--wall-stamp","#d1dbe4");}
   else{log.style.setProperty("--wall-bubble-sent","#d9fdd3");log.style.setProperty("--wall-bubble-received","rgba(255,255,255,.96)");log.style.setProperty("--wall-text","#17212b");log.style.setProperty("--wall-stamp","#52616b");}
   if(picker)picker.value="custom";if(note)note.textContent="خلفية خاصة محفوظة على هذا الجهاز لهذه المحادثة.";return;
