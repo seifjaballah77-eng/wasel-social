@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const SUPABASE_URL = "https://qlcrvffejuscbftjotmp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nY14ZzU_YiOfBrySQlBuFA_G-jg2VOc";
-const ROOM = "wasel-friends", DOTS_ACCOUNT_ID="35c867e6-c445-4ae0-823a-c2cb474e3e7e", SEIF_ARABIC_ID="0d8637da-ad98-4b30-96a4-b6e0cd547c1b", ROUA_ID="846863e1-2e1d-48e8-82da-3860cbe83df3", PROFILE_KEY = "wasel-personal-name-v1", ID_KEY = "wasel-chat-user-id-v1";
+const ROOM = "wasel-friends", DOTS_ACCOUNT_ID="35c867e6-c445-4ae0-823a-c2cb474e3e7e", SEIF_ARABIC_ID="4ce247c3-6439-40b4-8de7-0130895f3e01", ROUA_ID="846863e1-2e1d-48e8-82da-3860cbe83df3", PROFILE_KEY = "wasel-personal-name-v1", ID_KEY = "wasel-chat-user-id-v1";
 const PHOTO_KEY = "wasel-chat-photo-v1", SOUND_KEY = "wasel-chat-sound-v1", NOTIFY_KEY = "wasel-chat-notify-v1", BIO_KEY = "wasel-chat-bio-v1", FAVORITES_KEY = "wasel-chat-favorites-v1", THEME_KEY = "wasel-chat-theme-v1", PIN_KEY = "wasel-chat-pins-v1", BG_KEY = "wasel-chat-backgrounds-v1", MUTE_KEY = "wasel-chat-muted-v1", MODE_KEY = "wasel-chat-mode-v1", SELECTED_KEY = "wasel-chat-selected-v1", CHAT_LOCKS_KEY="seif-chat-locks-v1", AUTO_LOCK_KEY="seif-auto-lock-minutes-v1", MASTER_PIN_KEY="seif-app-lock-pin-v1", GHOST_KEY="seif-ghost-mode-v1", ACCOUNTS_KEY="seif-local-accounts-v1", PENDING_QUEUE_KEY="seif-pending-messages-v1";
 const API = SUPABASE_URL + "/rest/v1/";
 let myId = localStorage.getItem(ID_KEY) || crypto.randomUUID();
@@ -1370,7 +1370,7 @@ document.addEventListener("keydown",function(event){
  $("emojiPicker")?.classList.remove("is-active");
  $("imageViewerImage")?.removeAttribute("src");
 });
-start();
+bootWaselAccount();
 
 // Detect a newly published version and let the user reload when ready.
 (function setupUpdatePrompt(){
@@ -1454,9 +1454,10 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 // Account moderation: suspensions and appeals are stored server-side.
 async function moderationRequest(payload, token = "") {
+ const activeToken=token||socialAuthSession?.access_token||"";
  const response = await fetch(MODERATION_URL, {
   method:"POST",
-  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,...(token?{"Authorization":"Bearer "+token}:{})},
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,...(activeToken?{"Authorization":"Bearer "+activeToken}:{})},
   body:JSON.stringify(payload)
  });
  const result=await response.json().catch(()=>({}));
