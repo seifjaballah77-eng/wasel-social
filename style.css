@@ -2738,3 +2738,35 @@ body:not(.dark-mode) .time-capsule-card{background:radial-gradient(ellipse at 5%
   background-position:center center!important;
   background-size:cover!important;
 }
+
+
+/* SEIF Messages: user welcome celebration and clearer conversation list */
+.seif-celebration-overlay{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 0%,rgba(112,17,43,.55),transparent 52%),rgba(3,7,19,.94);backdrop-filter:blur(13px)}
+.seif-celebration-card{position:relative;z-index:2;width:min(100%,760px);padding:clamp(25px,5vw,42px) 22px;text-align:center;border:1px solid rgba(255,45,85,.45);border-radius:25px;background:linear-gradient(145deg,rgba(24,15,32,.98),rgba(8,18,39,.98));box-shadow:0 0 55px rgba(220,38,38,.22),inset 0 1px rgba(255,255,255,.05)}
+.seif-blood-wrapper{position:relative;display:inline-block;max-width:100%;margin-bottom:7px}
+.seif-blood-title{font-size:clamp(30px,6vw,58px);font-weight:900;line-height:1.3;color:#ff294f;text-shadow:0 0 18px rgba(255,30,66,.7),0 5px 0 #7f1d1d,0 10px 25px rgba(0,0,0,.8);animation:seifBloodPulse 1.4s ease-in-out infinite alternate}
+@keyframes seifBloodPulse{from{transform:scale(1);text-shadow:0 0 16px rgba(255,30,66,.7),0 5px 0 #7f1d1d}to{transform:scale(1.025);text-shadow:0 0 28px rgba(255,50,85,.95),0 6px 0 #991b1b}}
+.seif-blood-drips{height:43px;display:flex;justify-content:space-around;padding:0 14px;margin-top:-3px;pointer-events:none}
+.seif-blood-drip{width:7px;height:14px;border-radius:0 0 999px 999px;background:linear-gradient(180deg,#dc2626,#991b1b);box-shadow:0 0 8px rgba(220,38,38,.65);opacity:0;animation:seifDripFall 1.8s ease-in infinite}
+.seif-blood-drip:nth-child(2){height:18px;animation-delay:.25s}.seif-blood-drip:nth-child(3){height:12px;animation-delay:.5s}.seif-blood-drip:nth-child(4){height:20px;animation-delay:.8s}.seif-blood-drip:nth-child(5){height:15px;animation-delay:1.1s}.seif-blood-drip:nth-child(6){height:17px;animation-delay:1.35s}.seif-blood-drip:nth-child(7){height:13px;animation-delay:1.6s}
+@keyframes seifDripFall{0%{opacity:0;transform:translateY(0) scaleY(.7)}20%{opacity:1}85%{opacity:.95}100%{opacity:0;transform:translateY(34px) scaleY(1.35)}}
+.seif-user-number{display:inline-flex;justify-content:center;margin:3px auto 16px;padding:10px 24px;border:1px solid rgba(248,113,113,.45);border-radius:999px;background:rgba(153,27,27,.3);color:#fecaca;font-size:clamp(17px,3vw,23px);font-weight:800}
+.seif-celebration-countdown{margin:0 0 22px;color:#fbbf24;font-size:clamp(16px,2.5vw,20px);font-weight:800}
+.seif-celebration-agree{min-width:180px;border:0;border-radius:999px;padding:14px 36px;background:linear-gradient(135deg,#00f5d4,#10b981);color:#061224;font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 10px 28px rgba(0,245,212,.28);transition:transform .2s,box-shadow .2s,opacity .2s}
+.seif-celebration-agree:hover:not(:disabled){transform:translateY(-3px) scale(1.025);box-shadow:0 14px 36px rgba(0,245,212,.48)}
+.seif-celebration-agree:active:not(:disabled){transform:scale(.97)}
+.seif-celebration-agree:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.65)}
+.seif-celebration-banner{display:none;margin-top:22px;padding:14px 18px;border:1.5px solid #00f5d4;border-radius:16px;background:rgba(16,185,129,.16);color:#00f5d4;font-size:clamp(15px,2.4vw,19px);font-weight:800}
+.seif-celebration-banner.show{display:block;animation:seifCelebratePop .45s ease}
+@keyframes seifCelebratePop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.seif-celebration-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 16px 12px}
+.side-action{min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid rgba(57,245,255,.2);border-radius:10px;background:rgba(12,21,40,.9);color:#d9f8ff;font:inherit;font-size:13px;font-weight:700;transition:background .18s,border-color .18s,transform .18s}
+.side-action:hover{background:rgba(57,245,255,.1);border-color:rgba(57,245,255,.42);transform:translateY(-1px)}
+.person{min-height:88px;padding:15px 12px}
+.personmeta{gap:5px}
+.personstatus{margin-top:3px}
+.person.active{box-shadow:inset 4px 0 0 #00e5a8,inset 0 0 18px rgba(57,245,255,.035)}
+.unread-badge{background:#18c982!important;color:#041b16!important;box-shadow:0 0 12px rgba(24,201,130,.4)!important;font-weight:900}
+@media(max-width:620px){.side-actions{gap:7px;padding:0 12px 10px}.side-action{min-height:40px;font-size:12px}.person{min-height:72px;padding:11px 10px}}
+@media(prefers-reduced-motion:reduce){.seif-blood-title,.seif-blood-drip,.seif-celebration-banner.show{animation:none!important}.seif-celebration-agree,.side-action{transition:none!important}}
