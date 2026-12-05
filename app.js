@@ -925,7 +925,50 @@ window.addEventListener("popstate",()=>{if(mobileChatHistoryActive){mobileBack(t
 $("mobileBack").addEventListener("click",mobileBack);
 $("statusShortcut").addEventListener("click",()=>status("ميزة الحالات اليومية لم تُفعّل بعد."));
 $("newChatShortcut").addEventListener("click",()=>{const first=$("people").querySelector(".person");if(first)first.click();else status("لا يوجد أشخاص بعد. اطلب من صديقك فتح الموقع وكتابة اسمه.");});
-$("sidebarMenuButton").addEventListener("click",()=>{const menu=$("sidebarMenu");menu.hidden=!menu.hidden;$("sidebarMenuButton").setAttribute("aria-expanded",String(!menu.hidden));});
+
+// Responsive top navigation and slide-over application drawer.
+function setDrawerOpen(open){
+ const drawer=$("appDrawer"),backdrop=$("drawerBackdrop"),toggle=$("mainMenuToggle");
+ if(!drawer||!backdrop)return;
+ drawer.classList.toggle("is-open",open);backdrop.hidden=!open;
+ drawer.setAttribute("aria-hidden",String(!open));drawer.inert=!open;
+ document.body.classList.toggle("drawer-open",open);
+ toggle?.setAttribute("aria-expanded",String(open));
+ if(open)$("drawerClose")?.focus();else toggle?.focus();
+}
+function runAppNavigation(action){
+ setDrawerOpen(false);
+ $("sidebarMenu").hidden=true;
+ document.querySelectorAll("[data-nav-action]").forEach(el=>el.classList.toggle("is-active",el.dataset.navAction===action));
+ document.querySelectorAll(".navitem").forEach(el=>el.classList.toggle("active",el.dataset.view==="people"&&action==="chats"));
+ switch(action){
+  case "chats":
+   document.body.classList.remove("mobile-chat-open");
+   $("people")?.scrollTo({top:0,behavior:"smooth"});
+   $("peopleSearch")?.focus({preventScroll:true});
+   break;
+  case "calls":openCallsHistory();break;
+  case "settings":openProfile();break;
+  case "favorites":$("favoritesToggle")?.click();break;
+  case "status":$("statusShortcut")?.click();break;
+  case "export":
+   if($("exportChatBackup"))$("exportChatBackup").click();
+   else status("خيار التصدير غير جاهز الآن.",true);
+   break;
+  case "theme":applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");break;
+  case "admin":
+   if($("seifAdminButton"))$("seifAdminButton").click();
+   else status("أدوات المالك متاحة للحسابات التي تملك صلاحية المالك.");
+   break;
+ }
+}
+$("mainMenuToggle")?.addEventListener("click",()=>setDrawerOpen(!$("appDrawer").classList.contains("is-open")));
+$("sidebarMenuButton").addEventListener("click",()=>setDrawerOpen(true));
+$("drawerClose")?.addEventListener("click",()=>setDrawerOpen(false));
+$("drawerBackdrop")?.addEventListener("click",()=>setDrawerOpen(false));
+document.querySelectorAll("[data-nav-action]").forEach(button=>button.addEventListener("click",()=>runAppNavigation(button.dataset.navAction)));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("appDrawer")?.classList.contains("is-open"))setDrawerOpen(false);});
+
 $("sidebarProfile").addEventListener("click",()=>{$("sidebarMenu").hidden=true;openProfile();});
 $("sidebarFavorites").addEventListener("click",()=>{$("sidebarMenu").hidden=true;$("favoritesToggle").click();});
 $("sidebarTheme").addEventListener("click",()=>{$("sidebarMenu").hidden=true;applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");});
