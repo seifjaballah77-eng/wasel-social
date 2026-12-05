@@ -1248,7 +1248,7 @@ function setupSocialAuthUI(){
     const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:authRedirectUrl()}});
     if(error)throw error;
     if(data.session){await activateSocialSession(data.session);}
-    else{$("authStatus").textContent="تم إنشاء الطلب. افتح رسالة التأكيد التي أرسلناها إلى بريدك، ثم ارجع إلى Wasel وسجّل الدخول.";$("authStatus").classList.remove("is-error");setSocialAuthMode("login");}
+    else{setSocialAuthMode("login");$("authStatus").textContent="تم إنشاء الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك، ثم ارجع إلى Wasel وسجّل الدخول.";$("authStatus").classList.remove("is-error");}
    }else{
     const {data,error}=await client.auth.signInWithPassword({email,password});
     if(error)throw error;await activateSocialSession(data.session);
