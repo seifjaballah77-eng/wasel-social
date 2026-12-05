@@ -2096,7 +2096,7 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 
 /* SEIF MESSAGES enhancement pack */
 .enhancement-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.enhancement-tools button,.message-search-nav button{border:1px solid #dce5f2;border-radius:10px;background:#f5f8ff;color:#29446f;padding:7px 10px;font:600 11px inherit;cursor:pointer;white-space:nowrap}
+.enhancement-tools button,.message-search-nav button{border:1px solid #dce5f2;border-radius:10px;background:#f5f8ff;color:#29446f;padding:7px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
 .enhancement-tools button:hover,.message-search-nav button:hover{background:#eaf0ff}
 .message-search-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;color:#71809a;font-size:11px}
 .pinned-message-banner{display:flex;align-items:center;gap:9px;width:calc(100% - 32px);margin:8px 16px 0;padding:10px 13px;border:1px solid #d7e3ff;border-radius:13px;background:#f1f5ff;color:#284a8b;text-align:right;cursor:pointer}
@@ -2114,3 +2114,5 @@ button:active,.navitem:active,.person:active,.head-icon:active,.side-action:acti
 .device-preview .sidebar{max-height:155px;min-height:115px}.device-preview .chat{height:calc(100% - 165px);min-height:300px}
 .device-preview .mobile-nav{display:flex}
 @media(max-width:700px){.enhancement-tools button{font-size:9px;padding:5px 6px}.topright{gap:6px}.device-preview{width:100%;height:100dvh;max-height:100dvh;margin:0!important;border-width:0;border-radius:0}}
+
+.backup-archive-card{max-height:min(82vh,760px);overflow:auto}.backup-archive-card h2{margin:8px 0;color:#17243b}.backup-archive-message{padding:10px 12px;margin:8px 0;border:1px solid #e0e7f2;border-radius:12px;background:#f6f8fc}.backup-archive-message.mine{background:#edf3ff;border-color:#d5e2ff}.backup-archive-message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.backup-archive-message small{font-size:10px;color:#7d8ba3}
