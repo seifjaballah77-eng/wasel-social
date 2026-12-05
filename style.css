@@ -2907,3 +2907,11 @@ body.auth-required .auth-gate{display:grid}.auth-gate[hidden]{display:none!impor
 @keyframes featured-orbit{to{transform:rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.auth-gate::before,.auth-card::before,.wasel-hacker-terminal pre,.social-featured-rotator .rotator-track{animation:none!important}.wasel-smoke-puff{display:none}}
 @media(max-width:520px){.seif-floating-menu{right:-78px!important;transform:scale(.88);transform-origin:bottom right}.social-featured-rotator{height:155px}}
+
+/* Explicit 3D ring faces for broad browser support */
+.social-featured-card:nth-child(1){transform:rotateY(0deg) translateZ(142px)}
+.social-featured-card:nth-child(2){transform:rotateY(90deg) translateZ(142px)}
+.social-featured-card:nth-child(3){transform:rotateY(180deg) translateZ(142px)}
+.social-featured-card:nth-child(4){transform:rotateY(270deg) translateZ(142px)}
+.seif-owner-avatar img{clip-path:none!important}
+@media(prefers-reduced-motion:reduce){.first-message-burst .person{animation:none!important}}
