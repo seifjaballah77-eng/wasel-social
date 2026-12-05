@@ -51,7 +51,7 @@
     ctx.strokeRect(px+.5,py+.5,cell-1,cell-1);
    }
   }
-  if(!reduceMotion)raf=requestAnimationFrame(draw);
+  if(!force&&!reduceMotion)raf=requestAnimationFrame(draw);
  }
  function movePointer(event){
   const rect=gate.getBoundingClientRect();
