@@ -620,7 +620,7 @@ async function markChatAsRead(chatId){
  const updatedRows=Array.isArray(updated)?updated:[];
  const updatedIds=new Set(updatedRows.map(row=>String(row.id)));
  if(updatedIds.size)messages=messages.map(message=>updatedIds.has(String(message.id))?{...message,read_at:now}:message);
- const remaining=await api("wasel_chat_messages?select=id&"+filter.replace("&read_at=is.null","&read_at=is.null")+"&limit=1000");
+ const remaining=await api("wasel_chat_messages?select=id&"+filter+"&limit=1000");
  const remainingCount=Array.isArray(remaining)?remaining.length:0;
  if(remainingCount===0){
   messages=messages.map(message=>message.sender_id===chatId&&message.recipient_id===myId?{...message,read_at:message.read_at||now}:message);
