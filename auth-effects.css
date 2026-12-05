@@ -1,0 +1,36 @@
+/* Wasel live login atmosphere */
+.auth-gate{background:radial-gradient(circle at 12% 18%,rgba(0,245,212,.12),transparent 30%),radial-gradient(circle at 88% 82%,rgba(192,132,252,.16),transparent 34%),radial-gradient(circle at 50% 45%,rgba(251,191,36,.055),transparent 58%),#050a15!important}
+.auth-gate::before{opacity:.12!important}
+.wasel-auth-grid-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;display:block}
+.auth-card{z-index:2;width:min(100%,440px);border-color:rgba(0,245,212,.24)!important;background:linear-gradient(150deg,rgba(15,27,45,.97),rgba(7,14,27,.985)) padding-box!important;box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 48px rgba(0,245,212,.075)!important;backdrop-filter:blur(18px)}
+.auth-card::before{background:conic-gradient(from var(--auth-angle,0deg),#00f5d4,#c084fc,#fbbf24,#00f5d4)!important;opacity:.88}
+.auth-kicker{color:#67f5df!important}
+.auth-card h1{color:#f7fbff!important}
+.auth-intro{color:#c0ccdc!important;font-size:13.5px!important}
+.auth-form label{color:#e0e8f3!important;font-size:12.5px!important}
+.auth-form input{background:rgba(4,13,26,.92)!important;border-color:rgba(148,163,184,.3)!important;color:#fff!important}
+.auth-form input::placeholder{color:#8999ad!important}
+.auth-form input:focus{border-color:#00f5d4!important;box-shadow:0 0 0 3px rgba(0,245,212,.12),0 0 22px rgba(0,245,212,.12)!important}
+.auth-submit{background:linear-gradient(105deg,#00bfa5,#00e0c1)!important;color:#041b19!important;box-shadow:0 8px 26px rgba(0,245,212,.16)}
+.auth-facebook{background:rgba(24,48,78,.92)!important;border-color:rgba(137,174,255,.38)!important}
+.auth-mode-row{color:#c1ccdc!important}
+.auth-mode-row button{color:#8cefe0!important}
+.auth-status{color:#a9f3d2!important;font-size:12px!important}
+.auth-footnote{color:#aab8ca!important;font-size:10.5px!important;line-height:1.9!important}
+.auth-separator{color:#a9b7c9!important}
+.auth-card.is-pointer-near{box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 52px rgba(0,245,212,.11)!important}
+.wasel-user-reveal{position:fixed;inset:0;z-index:210000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(0,245,212,.13),transparent 45%),rgba(2,7,15,.94);opacity:0;transition:opacity .35s ease;overflow:hidden}
+.wasel-user-reveal.is-visible{opacity:1}
+.wasel-reveal-card{position:relative;width:min(440px,92vw);padding:30px 24px;text-align:center;border:1px solid rgba(0,245,212,.35);border-radius:26px;background:linear-gradient(145deg,#10243a,#081321);box-shadow:0 25px 90px #000b,0 0 55px #00f5d422;transform:translateY(18px) scale(.96);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.wasel-user-reveal.is-visible .wasel-reveal-card{transform:translateY(0) scale(1)}
+.wasel-reveal-kicker{color:#70f4df;font:800 10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.18em}
+.wasel-reveal-title{margin:12px 0 6px;color:#f7fbff;font-size:22px;font-weight:900}
+.wasel-reveal-caption{margin:0;color:#b7c7d9;font-size:12px}
+.wasel-reveal-number{display:inline-flex;align-items:center;justify-content:center;min-width:118px;margin-top:18px;padding:10px 22px;border:1px solid #00f5d455;border-radius:14px;background:#00f5d411;color:#8fffee;font:900 26px/1.2 ui-monospace,Consolas,monospace;text-shadow:0 0 18px #00f5d466;direction:ltr}
+.wasel-reveal-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:20px}
+.wasel-reveal-chip{padding:8px 12px;border:1px solid rgba(192,132,252,.28);border-radius:999px;background:rgba(192,132,252,.1);color:#e7d5ff;font-size:11px;animation:wasel-chip-pop .55s both}
+.wasel-reveal-chip:nth-child(2){animation-delay:.09s;border-color:#00f5d444;background:#00f5d411;color:#a7fff2}
+.wasel-reveal-chip:nth-child(3){animation-delay:.18s;border-color:#fbbf2444;background:#fbbf2411;color:#ffe6a4}
+@keyframes wasel-chip-pop{from{opacity:0;transform:translateY(12px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.wasel-auth-grid-canvas{display:none}.auth-card,.wasel-reveal-card,.wasel-reveal-chip{transition:none!important;animation:none!important}}
+@media(max-width:520px){.auth-gate{padding:16px 12px!important}.auth-card{padding:24px 20px!important}.auth-footnote{font-size:10px!important}}
