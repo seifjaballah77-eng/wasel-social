@@ -527,6 +527,55 @@ function applyUserNameColor(element,user){
  element.classList.add("user-name-color");
  element.style.setProperty("--user-name-color",userNameColor(user));
 }
+const USER_CELEBRATION_PREFIX="seif-user-celebration-v1:";
+function stableUserDisplayNumber(){
+ let hash=2166136261;const source=String(myId||"").replace(/-/g,"");
+ for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return String(1000000+((hash>>>0)%9000000));
+}
+function showUserCelebration(){
+ if(!currentName())return;
+ const seenKey=USER_CELEBRATION_PREFIX+myId;
+ if(localStorage.getItem(seenKey)==="1"||document.getElementById("seifUserCelebration"))return;
+ const overlay=document.createElement("div");overlay.id="seifUserCelebration";overlay.className="seif-celebration-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","seifCelebrationTitle");
+ const card=document.createElement("section");card.className="seif-celebration-card";
+ const wrapper=document.createElement("div");wrapper.className="seif-blood-wrapper";
+ const title=document.createElement("h2");title.id="seifCelebrationTitle";title.className="seif-blood-title";title.textContent="أنت المستخدم رقم #"+stableUserDisplayNumber();
+ const drips=document.createElement("div");drips.className="seif-blood-drips";drips.setAttribute("aria-hidden","true");
+ for(let i=0;i<7;i++){const drip=document.createElement("span");drip.className="seif-blood-drip";drips.appendChild(drip);}
+ wrapper.append(title,drips);
+ const badge=document.createElement("div");badge.className="seif-user-number";badge.textContent="رقم المستخدم: #"+stableUserDisplayNumber();
+ const countdown=document.createElement("p");countdown.className="seif-celebration-countdown";countdown.setAttribute("aria-live","polite");
+ const agree=document.createElement("button");agree.type="button";agree.className="seif-celebration-agree";agree.textContent="موافق";agree.disabled=true;
+ const banner=document.createElement("div");banner.className="seif-celebration-banner";banner.textContent="مبروك! تم التأكيد وانطلق الاحتفال داخل التطبيق!";
+ const canvas=document.createElement("canvas");canvas.className="seif-celebration-canvas";canvas.setAttribute("aria-hidden","true");
+ card.append(wrapper,badge,countdown,agree,banner);overlay.append(card,canvas);document.body.appendChild(overlay);
+ let secondsLeft=7,timer=null,animationId=0,particles=[];
+ const paintCountdown=()=>{countdown.textContent=secondsLeft===0?"انتهت الـ 7 ثوانٍ — اضغط موافق الآن!":"المدة المتبقية: "+secondsLeft+(secondsLeft===1?" ثانية":" ثوانٍ");};
+ paintCountdown();
+ timer=setInterval(()=>{secondsLeft=Math.max(0,secondsLeft-1);paintCountdown();if(secondsLeft===0){clearInterval(timer);agree.disabled=false;agree.focus();}},1000);
+ const ctx=canvas.getContext("2d");
+ const resize=()=>{canvas.width=Math.max(1,window.innerWidth);canvas.height=Math.max(1,window.innerHeight);};
+ resize();window.addEventListener("resize",resize);
+ const colors=["#00f5d4","#c084fc","#fbbf24","#ff6b6b","#38bdf8","#4ade80"];
+ const celebrate=()=>{
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  particles=Array.from({length:160},()=>({x:canvas.width/2+(Math.random()-.5)*160,y:canvas.height/2+(Math.random()-.5)*70,vx:(Math.random()-.5)*15,vy:(Math.random()-.85)*15-3,size:Math.random()*8+4,color:colors[Math.floor(Math.random()*colors.length)],rotation:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.22,alpha:1}));
+  const render=()=>{
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.34;p.rotation+=p.spin;p.alpha-=.009;if(p.alpha>0){ctx.save();ctx.globalAlpha=Math.max(0,p.alpha);ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);ctx.restore();}}
+   particles=particles.filter(p=>p.alpha>0&&p.y<canvas.height+40);
+   if(particles.length)animationId=requestAnimationFrame(render);else ctx.clearRect(0,0,canvas.width,canvas.height);
+  };
+  cancelAnimationFrame(animationId);render();
+ };
+ const close=()=>{clearInterval(timer);cancelAnimationFrame(animationId);window.removeEventListener("resize",resize);overlay.remove();};
+ agree.addEventListener("click",()=>{
+  if(agree.disabled)return;
+  localStorage.setItem(seenKey,"1");agree.disabled=true;countdown.textContent="تمت الموافقة!";banner.classList.add("show");celebrate();setTimeout(close,3200);
+ });
+}
+
 function renderPeople(){
  const root=$("people");root.replaceChildren();const query=$("peopleSearch").value.trim().toLocaleLowerCase(),now=Date.now(),favorites=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]"),onlyFavorites=$("favoritesToggle")?.getAttribute("aria-pressed")==="true";
  const matches=people.filter(p=>(p.display_name||"").toLocaleLowerCase().includes(query)&&(!onlyFavorites||favorites.includes(p.user_id)));$("peopleCount").textContent=String(matches.length);
@@ -559,7 +608,7 @@ function updateChatSubtitle(){
 }
 async function selectPerson(id){
  if(!canContact(id)){contactRestrictionNotice();return;}
- if(id!==myId&&!await unlockChatIfNeeded(id))return;selectedId=id;if(document.visibilityState==="visible"&&id!==myId){unreadCounts[id]=0;}localStorage.setItem(SELECTED_KEY,id);if(window.matchMedia("(max-width: 620px)").matches&&!document.body.classList.contains("mobile-chat-open")){history.pushState({seifChatView:true},"",location.href);mobileChatHistoryActive=true;}document.body.classList.add("mobile-chat-open");const chatPanel=document.querySelector(".chat");if(chatPanel){chatPanel.classList.remove("is-entering");requestAnimationFrame(()=>{chatPanel.classList.add("is-entering");chatPanel.addEventListener("animationend",()=>chatPanel.classList.remove("is-entering"),{once:true});});}document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="people"));
+ if(id!==myId&&!await unlockChatIfNeeded(id))return;selectedId=id;localStorage.setItem(SELECTED_KEY,id);if(window.matchMedia("(max-width: 620px)").matches&&!document.body.classList.contains("mobile-chat-open")){history.pushState({seifChatView:true},"",location.href);mobileChatHistoryActive=true;}document.body.classList.add("mobile-chat-open");const chatPanel=document.querySelector(".chat");if(chatPanel){chatPanel.classList.remove("is-entering");requestAnimationFrame(()=>{chatPanel.classList.add("is-entering");chatPanel.addEventListener("animationend",()=>chatPanel.classList.remove("is-entering"),{once:true});});}document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="people"));
  const p=people.find(x=>x.user_id===id);$("chatTitle").textContent=p?(id===myId?"ملاحظاتي":p.display_name):"المحادثة";if(p)applyUserNameColor($("chatTitle"),p);else $("chatTitle")?.classList.remove("user-name-color");updateChatSubtitle();
  applyChatBackground();const muteMap=JSON.parse(localStorage.getItem(MUTE_KEY)||"{}");$("muteChat").textContent=muteMap[id]?uiIcon("bellOff")+" إلغاء كتم المحادثة":uiIcon("bell")+" كتم المحادثة";$("chatAvatar").replaceChildren();if(p?.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";$("chatAvatar").appendChild(img);}else $("chatAvatar").textContent=initials(p?.display_name||"S");
  $("messageText").disabled=!p||id===myId;$("sendMessage").disabled=!p||id===myId;$("chatImage").disabled=!p||id===myId;$("cameraImage").disabled=!p||id===myId;$("chatDocument").disabled=!p||id===myId;$("chatAudio").disabled=!p||id===myId;
@@ -567,6 +616,25 @@ async function selectPerson(id){
 }
 function clearReply(){replyTo=null;$("replyPreview").hidden=true;$("replyPreviewText").textContent="";}
 function setReply(m){replyTo=m.id;$("replyPreview").hidden=false;$("replyPreviewText").textContent="رد على: "+(m.body||"صورة");$("messageText").focus();}
+async function markChatAsRead(chatId){
+ if(!chatId||chatId===myId||document.visibilityState!=="visible"||localStorage.getItem(GHOST_KEY)==="on")return false;
+ const filter="room_id=eq."+encodeURIComponent(ROOM)+"&recipient_id=eq."+encodeURIComponent(myId)+"&sender_id=eq."+encodeURIComponent(chatId)+"&read_at=is.null&deleted_at=is.null";
+ const now=new Date().toISOString();
+ const updated=await api("wasel_chat_messages?"+filter,{method:"PATCH",headers:{"Prefer":"return=representation"},body:JSON.stringify({read_at:now})});
+ const updatedRows=Array.isArray(updated)?updated:[];
+ const updatedIds=new Set(updatedRows.map(row=>String(row.id)));
+ if(updatedIds.size)messages=messages.map(message=>updatedIds.has(String(message.id))?{...message,read_at:now}:message);
+ const remaining=await api("wasel_chat_messages?select=id&"+filter.replace("&read_at=is.null","&read_at=is.null")+"&limit=1000");
+ const remainingCount=Array.isArray(remaining)?remaining.length:0;
+ if(remainingCount===0){
+  messages=messages.map(message=>message.sender_id===chatId&&message.recipient_id===myId?{...message,read_at:message.read_at||now}:message);
+ }
+ unreadCounts[chatId]=remainingCount;
+ renderPeople();
+ if(remainingCount>0)console.warn("Messages remain unread after marking chat as read",remainingCount);
+ return updatedRows.length>0||remainingCount===0;
+}
+
 async function loadMessages(forceBottom=false){
  if(!selectedId)return;if(!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();return;}
  const rows=await api("wasel_chat_messages?select=id,room_id,sender_id,sender_name,recipient_id,body,image_data,audio_data,view_once,viewed_at,created_at,read_at,delivered_at,reply_to,reactions,pinned_at,deleted_at&room_id=eq."+ROOM+"&order=created_at.asc&limit=500");
@@ -576,7 +644,7 @@ async function loadMessages(forceBottom=false){
  for(const m of incoming){if(!oldIncoming.has(String(m.id))&&lastIncomingId!==0&&!notifiedIds.has(String(m.id))){notifyIncoming(m);notifiedIds.add(String(m.id));}lastIncomingId=Math.max(lastIncomingId,Number(m.id)||0);}
  if(document.visibilityState==="visible"&&localStorage.getItem(GHOST_KEY)!=="on"){
   const undelivered=incoming.filter(m=>!m.delivered_at);if(undelivered.length){const now=new Date().toISOString();try{await api("wasel_chat_messages?id=in.("+undelivered.map(m=>m.id).join(",")+")&recipient_id=eq."+encodeURIComponent(myId)+"&delivered_at=is.null",{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({delivered_at:now})});messages=messages.map(m=>undelivered.some(x=>x.id===m.id)?{...m,delivered_at:now}:m);}catch(e){console.warn("Delivery status unavailable",e);}}
-  const unread=incoming.filter(m=>!m.read_at);if(unread.length){const now=new Date().toISOString();try{const updated=await api("wasel_chat_messages?id=in.("+unread.map(m=>m.id).join(",")+")&recipient_id=eq."+encodeURIComponent(myId)+"&sender_id=eq."+encodeURIComponent(selectedId)+"&room_id=eq."+ROOM+"&read_at=is.null",{method:"PATCH",headers:{"Prefer":"return=representation"},body:JSON.stringify({read_at:now})});const updatedIds=new Set((Array.isArray(updated)?updated:[]).map(m=>String(m.id)));messages=messages.map(m=>unread.some(x=>x.id===m.id)?{...m,read_at:now}:m);if(selectedId&&document.visibilityState==="visible"){unreadCounts[selectedId]=0;renderPeople();}if(updatedIds.size!==unread.length){console.warn("Some incoming messages were not confirmed as read",updatedIds.size,"of",unread.length);}await loadPeople();}catch(e){console.warn("Read receipts unavailable",e);if(selectedId&&document.visibilityState==="visible"){unreadCounts[selectedId]=0;renderPeople();}}}else if(selectedId&&document.visibilityState==="visible"){unreadCounts[selectedId]=0;renderPeople();}
+  if(incoming.some(m=>!m.read_at)||unreadCounts[selectedId]){try{await markChatAsRead(selectedId);}catch(e){console.warn("Read receipts unavailable; unread count was kept",e);}}
  }
  const sig=messages.map(m=>[m.id,m.read_at,m.delivered_at,m.deleted_at,m.pinned_at,JSON.stringify(m.reactions||{})].join(":")).join("|");if(sig!==lastSignature){lastSignature=sig;renderMessages(forceBottom);}
 }
@@ -984,7 +1052,7 @@ $("saveRingtoneClip").addEventListener("click",async()=>{
  }catch(error){setRingtoneStatus(error.message||"تعذر حفظ النغمة.",true);}
 });
 $("profileForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("profileNameInput").value.trim();if(name.length<2){$("profileError").textContent="اكتب اسمًا من حرفين على الأقل.";$("profileError").hidden=false;return;}const changed=name!==currentName();localStorage.setItem(PROFILE_KEY,name.slice(0,30));localStorage.setItem(BIO_KEY,$("profileBioInput").value.trim().slice(0,120));localStorage.setItem(SOUND_KEY,$("soundSetting").checked?"on":"off");if($("notifySetting").checked){await enableNotifications();}else{localStorage.setItem(NOTIFY_KEY,"off");}applyTheme($("themeSelect").value);$("identity").textContent="أهلاً، "+name;$("profileModal").hidden=true;try{await savePresence();await loadPeople();}catch(e){status("حُفظت التعديلات محليًا لكن تعذر تحديث الملف على الخادم: "+e.message,true);}if(changed&&selectedId){const p=people.find(x=>x.user_id===selectedId);if(p)$("chatTitle").textContent=p.display_name;}renderPeople();});
-$("nameSetupForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("displayNameInput").value.trim();if(name.length<2){$("nameSetupError").textContent="اكتب اسمًا من حرفين على الأقل.";$("nameSetupError").hidden=false;return;}localStorage.setItem(PROFILE_KEY,name.slice(0,30));$("nameSetup").hidden=true;$("identity").textContent="أهلاً، "+name;$("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;$("setupNotice").hidden=false;$("setupNotice").textContent="اختر اسم صديقك من القائمة. يجب أن يفتح صديقك الموقع ويكتب اسمه أيضًا.";selectedId=null;lastSignature="";renderMessages();renderPeople();await refresh();});
+$("nameSetupForm").addEventListener("submit",async event=>{event.preventDefault();const name=$("displayNameInput").value.trim();if(name.length<2){$("nameSetupError").textContent="اكتب اسمًا من حرفين على الأقل.";$("nameSetupError").hidden=false;return;}localStorage.setItem(PROFILE_KEY,name.slice(0,30));$("nameSetup").hidden=true;$("identity").textContent="أهلاً، "+name;$("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;$("setupNotice").hidden=false;$("setupNotice").textContent="اختر اسم صديقك من القائمة. يجب أن يفتح صديقك الموقع ويكتب اسمه أيضًا.";selectedId=null;lastSignature="";renderMessages();renderPeople();await refresh();showUserCelebration();});
 
 let voiceRecorder=null,voiceChunks=[],voiceStartedAt=0;
 async function sendVoiceBlob(blob){
@@ -1026,7 +1094,7 @@ async function pinHash(pin){const bytes=await crypto.subtle.digest("SHA-256",new
 async function unlockChatIfNeeded(id){const locks=JSON.parse(localStorage.getItem(CHAT_LOCKS_KEY)||"{}");if(!locks[id])return true;const code=prompt("هذه المحادثة مقفلة. أدخل الرمز السري:");if(code===null)return false;if(await pinHash(code)!==locks[id]){status("الرمز غير صحيح؛ بقيت المحادثة مقفلة.",true);return false;}return true;}
 async function setChatLock(){if(!selectedId||selectedId===myId){status("اختر محادثة صديق أولًا.",true);return;}const locks=JSON.parse(localStorage.getItem(CHAT_LOCKS_KEY)||"{}");if(locks[selectedId]){const old=prompt("أدخل الرمز الحالي لإلغاء قفل المحادثة:");if(old===null)return;if(await pinHash(old)!==locks[selectedId]){status("الرمز غير صحيح.",true);return;}delete locks[selectedId];localStorage.setItem(CHAT_LOCKS_KEY,JSON.stringify(locks));status("تم إلغاء قفل المحادثة على هذا الجهاز.");return;}const pin=prompt("أنشئ رمزًا رقميًا من 4 أرقام على الأقل:");if(pin===null)return;if(!/^\d{4,12}$/.test(pin)){status("استخدم 4 إلى 12 رقمًا فقط.",true);return;}const confirmPin=prompt("أعد كتابة الرمز للتأكيد:");if(pin!==confirmPin){status("الرمزان غير متطابقين.",true);return;}locks[selectedId]=await pinHash(pin);localStorage.setItem(CHAT_LOCKS_KEY,JSON.stringify(locks));status("قُفلت المحادثة على هذا الجهاز فقط.");}
 function ensureLocalAccount(){const list=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]");if(currentName()&&!list.some(a=>a.id===myId)){list.push({id:myId,name:currentName()});localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(list));}}
-function switchLocalAccount(){let list=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]");if(currentName()&&!list.some(a=>a.id===myId))list.push({id:myId,name:currentName()});const action=prompt("الحسابات المحفوظة:\n"+(list.map((a,i)=>(i+1)+". "+a.name).join("\n")||"لا توجد حسابات")+"\n\nاكتب رقم حساب للتبديل إليه، أو + لإضافة حساب جديد:");if(action===null)return;if(action.trim()==="+"){const name=prompt("اسم الحساب الجديد:");if(!name||name.trim().length<2)return;myId=crypto.randomUUID();localStorage.setItem(ID_KEY,myId);localStorage.setItem(PROFILE_KEY,name.trim().slice(0,30));list.push({id:myId,name:name.trim().slice(0,30)});}else{const n=Number(action)-1;if(!Number.isInteger(n)||n<0||n>=list.length){status("لم يتم اختيار حساب صحيح.",true);return;}myId=list[n].id;localStorage.setItem(ID_KEY,myId);localStorage.setItem(PROFILE_KEY,list[n].name);}localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(list));selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";$("identity").textContent="أهلاً، "+currentName();$("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;$("nameSetup").hidden=true;renderMessages();renderPeople();refresh();status("تم التبديل محليًا إلى "+currentName()+".");}
+function switchLocalAccount(){let list=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]");if(currentName()&&!list.some(a=>a.id===myId))list.push({id:myId,name:currentName()});const action=prompt("الحسابات المحفوظة:\n"+(list.map((a,i)=>(i+1)+". "+a.name).join("\n")||"لا توجد حسابات")+"\n\nاكتب رقم حساب للتبديل إليه، أو + لإضافة حساب جديد:");if(action===null)return;if(action.trim()==="+"){const name=prompt("اسم الحساب الجديد:");if(!name||name.trim().length<2)return;myId=crypto.randomUUID();localStorage.setItem(ID_KEY,myId);localStorage.setItem(PROFILE_KEY,name.trim().slice(0,30));list.push({id:myId,name:name.trim().slice(0,30)});}else{const n=Number(action)-1;if(!Number.isInteger(n)||n<0||n>=list.length){status("لم يتم اختيار حساب صحيح.",true);return;}myId=list[n].id;localStorage.setItem(ID_KEY,myId);localStorage.setItem(PROFILE_KEY,list[n].name);}localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(list));selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";$("identity").textContent="أهلاً، "+currentName();$("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;$("nameSetup").hidden=true;renderMessages();renderPeople();refresh();showUserCelebration();status("تم التبديل محليًا إلى "+currentName()+".");}
 let autoLockTimer=null,autoLockOverlay=null,autoLockListenersReady=false;
 function setupAutoLock(){const reset=()=>{clearTimeout(autoLockTimer);const mins=Number(localStorage.getItem(AUTO_LOCK_KEY)||0);if(mins>0&&localStorage.getItem(MASTER_PIN_KEY))autoLockTimer=setTimeout(showAppLock,mins*60000);};if(!autoLockListenersReady){["pointerdown","keydown","touchstart","mousemove"].forEach(ev=>document.addEventListener(ev,reset,{passive:true}));document.addEventListener("visibilitychange",reset);autoLockListenersReady=true;}reset();}
 function showAppLock(){if(autoLockOverlay){autoLockOverlay.hidden=false;return;}const overlay=document.createElement("div");overlay.className="modal-overlay app-lock-overlay";const card=document.createElement("section");card.className="modal-card";const title=document.createElement("h2");title.textContent="التطبيق مقفل";const note=document.createElement("p");note.textContent="أدخل رمز التطبيق للمتابعة.";const passwordWrap=document.createElement("div");passwordWrap.className="app-lock-password-wrap";const input=document.createElement("input");input.type="password";input.inputMode="numeric";input.autocomplete="current-password";input.placeholder="رمز المرور";input.setAttribute("aria-label","رمز المرور");const reveal=document.createElement("button");reveal.type="button";reveal.className="app-lock-reveal";reveal.textContent="إظهار";reveal.setAttribute("aria-label","إظهار رمز المرور");reveal.setAttribute("aria-pressed","false");reveal.addEventListener("click",()=>{const visible=input.type==="password";input.type=visible?"text":"password";reveal.textContent=visible?"إخفاء":"إظهار";reveal.setAttribute("aria-label",visible?"إخفاء رمز المرور":"إظهار رمز المرور");reveal.setAttribute("aria-pressed",String(visible));input.focus();});passwordWrap.append(input,reveal);const btn=document.createElement("button");btn.className="primary-button";btn.textContent="فتح التطبيق";const err=document.createElement("p");err.className="nameerror";err.hidden=true;const unlock=async()=>{if(await pinHash(input.value)===localStorage.getItem(MASTER_PIN_KEY)){overlay.hidden=true;input.value="";err.hidden=true;setupAutoLock();}else{err.textContent="الرمز غير صحيح.";err.hidden=false;input.value="";input.focus();}};btn.addEventListener("click",unlock);input.addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});card.append(title,note,passwordWrap,err,btn);overlay.appendChild(card);document.body.appendChild(overlay);autoLockOverlay=overlay;input.focus();}
@@ -1054,7 +1122,7 @@ function setupMobileKeyboard(){
 }
 
 let lastBackgroundSync=Date.now();
-async function start(){await loadPublicAppSettings();if(selectedId&&!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);}setupMobileNavigation();setupMobileKeyboard();installPrivacyControls();installOfflineQueue();setupExtras();installFloatingActions();ensureLocalAccount();setupAutoLock();applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);const name=currentName();$("nameSetup").hidden=Boolean(name);$("identity").textContent=name?"أهلاً، "+name:"لم تختر اسمًا بعد";$("setupNotice").hidden=true;$("setupNotice").textContent=""; $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;renderPeople();if(name)refresh();setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();refresh();}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();refresh();}},5000);}
+async function start(){await loadPublicAppSettings();if(selectedId&&!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);}setupMobileNavigation();setupMobileKeyboard();installPrivacyControls();installOfflineQueue();setupExtras();installFloatingActions();ensureLocalAccount();setupAutoLock();applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);const name=currentName();$("nameSetup").hidden=Boolean(name);$("identity").textContent=name?"أهلاً، "+name:"لم تختر اسمًا بعد";$("setupNotice").hidden=true;$("setupNotice").textContent=""; $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;renderPeople();if(name){refresh();showUserCelebration();}setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();refresh();}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();refresh();}},5000);}
 
 const notificationsButton=$("notificationsButton");if(notificationsButton&&!notificationsButton.dataset.ready){notificationsButton.dataset.ready="1";notificationsButton.addEventListener("click",async()=>{if(("Notification"in window)&&Notification.permission==="granted"&&localStorage.getItem(NOTIFY_KEY)==="on"){localStorage.setItem(NOTIFY_KEY,"off");syncNotificationButton();status("تم إيقاف إشعارات الرسائل على هذا الجهاز.");return;}await enableNotifications();});syncNotificationButton();}
 const manualRefreshButton=$("manualRefresh");if(manualRefreshButton&&!manualRefreshButton.dataset.ready){manualRefreshButton.dataset.ready="1";manualRefreshButton.addEventListener("click",async()=>{if(manualRefreshButton.disabled)return;manualRefreshButton.disabled=true;manualRefreshButton.setAttribute("aria-busy","true");manualRefreshButton.title="جارٍ تحديث التطبيق…";try{if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(reg=>reg.unregister()));}if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(key=>caches.delete(key)));}}catch(e){}const url=new URL(window.location.href);url.searchParams.set("refresh",String(Date.now()));window.location.replace(url.toString());});}
