@@ -697,7 +697,7 @@ $("mobileBack").addEventListener("click",mobileBack);
 $("statusShortcut").addEventListener("click",()=>status("ميزة الحالات اليومية لم تُفعّل بعد."));
 $("newChatShortcut").addEventListener("click",()=>{const first=$("people").querySelector(".person");if(first)first.click();else status("لا يوجد أشخاص بعد. اطلب من صديقك فتح الموقع وكتابة اسمه.");});
 $("sidebarMenuButton").addEventListener("click",()=>{const menu=$("sidebarMenu");menu.hidden=!menu.hidden;$("sidebarMenuButton").setAttribute("aria-expanded",String(!menu.hidden));});
-$("sidebarProfile").addEventListener("click",()=>{$("sidebarMenu").hidden=true;openProfile();});
+$("sidebarProfile").addEventListener("click",()=>{$("sidebarMenu").hidden=true;window.openSettingsHub?.();});\n$("sidebarAccount")?.addEventListener("click",()=>{$("sidebarMenu").hidden=true;openProfile();});
 $("sidebarFavorites").addEventListener("click",()=>{$("sidebarMenu").hidden=true;$("favoritesToggle").click();});
 $("sidebarTheme").addEventListener("click",()=>{$("sidebarMenu").hidden=true;applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");});
 document.addEventListener("click",e=>{if(!$("sidebarMenu").hidden&&!$("sidebarMenu").contains(e.target)&&e.target!==$("sidebarMenuButton")){$("sidebarMenu").hidden=true;$("sidebarMenuButton").setAttribute("aria-expanded","false");}});
