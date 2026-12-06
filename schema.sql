@@ -267,3 +267,14 @@ end $$;
 alter table public.wasel_chat_messages add column if not exists pinned_at timestamptz;
 alter table public.wasel_chat_people add column if not exists presence_mode text not null default 'online' check (presence_mode in ('online','typing','recording'));
 create index if not exists wasel_chat_messages_pinned_idx on public.wasel_chat_messages(room_id, recipient_id, pinned_at) where pinned_at is not null and deleted_at is null;
+
+
+-- Wasel authenticated Data API privileges (RLS policies remain the row-level guard).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.wasel_chat_people to authenticated;
+grant select, insert, update, delete on public.wasel_chat_messages to authenticated;
+drop policy if exists "Wasel authenticated people read" on public.wasel_chat_people;
+create policy "Wasel authenticated people read" on public.wasel_chat_people
+for select to authenticated
+using (room_id = 'wasel-friends' and coalesce(((select auth.jwt()) ->> 'is_anonymous')::boolean, false) = false);
+notify pgrst, 'reload schema';
