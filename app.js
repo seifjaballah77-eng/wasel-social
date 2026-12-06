@@ -1806,9 +1806,13 @@ async function setupSeifOwnerTools(){
 const BACKUP_ARCHIVE_KEY="seif-messages-imported-archive-v1";
 const BACKUP_SETTING_KEYS=[PROFILE_KEY,PHOTO_KEY,SOUND_KEY,NOTIFY_KEY,BIO_KEY,FAVORITES_KEY,THEME_KEY,BG_KEY,MUTE_KEY,MODE_KEY,SELECTED_KEY];
 function installEnhancementToolbar(){
- const top=document.querySelector(".topright");if(top&&!document.getElementById("devicePreviewToggle")){
+ const settings=document.querySelector('.social-page[data-social-page="settings"] .social-settings-card');
+ if(settings&&!document.getElementById("devicePreviewToggle")){
+  const section=document.createElement("section");section.className="enhancement-settings-card";
+  const heading=document.createElement("h3");heading.textContent="أدوات المحادثات والنسخ الاحتياطي";
+  const note=document.createElement("p");note.textContent="معاينة واجهة الهاتف، وتصدير أو استيراد نسخة من بياناتك، وفتح الأرشيف المحلي.";
   const wrap=document.createElement("div");wrap.className="enhancement-tools";wrap.innerHTML='<button type="button" id="devicePreviewToggle" title="معاينة الهاتف">معاينة الهاتف</button><button type="button" id="exportChatBackup">تصدير نسخة</button><button type="button" id="importChatBackup">استيراد نسخة</button><button type="button" id="openBackupArchive" disabled>الأرشيف</button><input id="chatBackupFile" type="file" accept="application/json,.json" hidden>';
-  top.insertBefore(wrap,top.firstChild);
+  section.append(heading,note,wrap);settings.append(section);
   $("devicePreviewToggle").addEventListener("click",()=>{const on=!document.body.classList.contains("device-preview");document.body.classList.toggle("device-preview",on);$("devicePreviewToggle").textContent=on?"إغلاق معاينة الهاتف":"معاينة الهاتف";let bar=document.getElementById("devicePreviewStatus");if(on){if(!bar){bar=document.createElement("div");bar.id="devicePreviewStatus";bar.className="device-preview-status";document.querySelector(".topbar").after(bar);}const clock=()=>{const t=new Date();$("devicePreviewClock").textContent=t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});};bar.innerHTML='<span id="devicePreviewClock"></span><span>● ● ●</span><span id="devicePreviewBattery">▰</span>';clock();if(navigator.getBattery){navigator.getBattery().then(b=>{$("devicePreviewBattery").textContent=(b.charging?"⚡ ":"")+Math.round(b.level*100)+"%";}).catch(()=>{});} }else bar?.remove();});
   $("exportChatBackup").addEventListener("click",exportChatBackup);
   $("importChatBackup").addEventListener("click",()=>$("chatBackupFile").click());
@@ -1834,7 +1838,7 @@ async function importChatBackup(file){
   if(!confirm("سيتم استيراد إعدادات التطبيق وحفظ الرسائل المستوردة كأرشيف محلي للقراءة فقط، دون انتحال هوية المرسل أو إرسال رسائل نيابة عنه. متابعة؟"))return;
   for(const key of BACKUP_SETTING_KEYS){if(Object.prototype.hasOwnProperty.call(data.settings,key))localStorage.setItem(key,String(data.settings[key]));}
   const archive={peer_id:String(data.conversation.peer_id||""),peer_name:String(data.conversation.peer_name||""),exported_at:data.exported_at||"",messages:data.conversation.messages};localStorage.setItem(BACKUP_ARCHIVE_KEY,JSON.stringify(archive));if($("openBackupArchive"))$("openBackupArchive").disabled=false;
-  applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);status("استوردنا الإعدادات وحفظنا "+archive.messages.length+" رسالة في أرشيف محلي للقراءة فقط.");alert("تم الاستيراد. يمكنك فتح الأرشيف من شريط الأدوات. لم يتم تغيير الرسائل النشطة على الخادم.");
+  applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);status("استوردنا الإعدادات وحفظنا "+archive.messages.length+" رسالة في أرشيف محلي للقراءة فقط.");alert("تم الاستيراد. يمكنك فتح الأرشيف من الإعدادات. لم يتم تغيير الرسائل النشطة على الخادم.");
  }catch(error){status("تعذر استيراد النسخة: "+error.message,true);}
 }
 
