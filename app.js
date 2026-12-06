@@ -1298,6 +1298,7 @@ async function bootWaselAccount(){
   const client=await loadSocialAuthClient();
   const {data,error}=await client.auth.getSession();if(error)throw error;
   client.auth.onAuthStateChange((event,session)=>{
+   if(event==="PASSWORD_RECOVERY"&&session?.user){setTimeout(async()=>{const next=prompt("أدخل كلمة مرور جديدة من 8 أحرف على الأقل");if(!next)return;if(next.length<8){alert("كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.");return;}try{const {error}=await client.auth.updateUser({password:next});if(error)throw error;alert("تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول بها.");}catch(error){alert(error.message||"تعذر تحديث كلمة المرور.");}},0);}
    if(session?.user&&!session.user.is_anonymous){socialAuthSession=session;headers.Authorization="Bearer "+session.access_token;}
    else if(event==="SIGNED_OUT"){socialAuthSession=null;delete headers.Authorization;showAuthGate("سجّل الدخول لمتابعة استخدام Wasel.");}
   });
