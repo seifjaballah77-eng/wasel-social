@@ -40,7 +40,7 @@
 /* Restore Wasel as a messaging-first app; social feed and reels move to a separate product. */
 .social-top-navigation{display:none!important}
 .social-bottom-nav{display:none!important}
-.auth-legacy-access{display:block;width:100%;margin:10px 0 0;padding:12px 16px;border:1px solid rgba(79,218,190,.35);border-radius:14px;background:rgba(28,116,105,.18);color:#a8f4e4;font:700 13px/1.5 inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.auth-legacy-access{display:block;width:100%;margin:10px 0 0;padding:12px 16px;border:1px solid rgba(79,218,190,.35);border-radius:14px;background:rgba(28,116,105,.18);color:#a8f4e4;font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;transition:background .2s,border-color .2s}
 .auth-legacy-access:hover{background:rgba(28,116,105,.3);border-color:rgba(79,218,190,.65)}
 .auth-legacy-access[hidden]{display:none!important}
 
