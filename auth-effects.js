@@ -70,5 +70,5 @@
  resize();
  if(!reduceMotion)raf=requestAnimationFrame(draw);
  // No automatic post-login reveal or user-number screen. Login continues directly to the app.
- window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);observer.disconnect();},{once:true});
+ window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);},{once:true});
 })();
