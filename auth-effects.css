@@ -36,3 +36,10 @@
 @media(max-width:520px){.auth-gate{padding:16px 12px!important}.auth-card{padding:24px 20px!important}.auth-footnote{font-size:10px!important}}
 
 .auth-forgot-password{display:block;margin:10px auto 0;padding:7px 12px;border:0;background:transparent;color:#8cefe0;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.auth-forgot-password:disabled{opacity:.55;cursor:wait}
+
+/* Restore Wasel as a messaging-first app; social feed and reels move to a separate product. */
+.social-top-navigation{display:none!important}
+.social-bottom-nav{display:none!important}
+.auth-legacy-access{display:block;width:100%;margin:10px 0 0;padding:12px 16px;border:1px solid rgba(79,218,190,.35);border-radius:14px;background:rgba(28,116,105,.18);color:#a8f4e4;font:700 13px/1.5 inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.auth-legacy-access:hover{background:rgba(28,116,105,.3);border-color:rgba(79,218,190,.65)}
+.auth-legacy-access[hidden]{display:none!important}
