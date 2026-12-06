@@ -2975,3 +2975,32 @@ body.auth-required .auth-gate{display:grid}.auth-gate[hidden]{display:none!impor
 @media(prefers-reduced-motion:reduce){
   *::-webkit-scrollbar-thumb{transition:none}
 }
+
+
+/* Active conversation: remove dashboard-only controls from the chat canvas */
+body.chat-open .enhancement-tools{
+  display:none!important;
+}
+body.chat-open .seif-floating-actions{
+  display:none!important;
+}
+body.chat-open .welcome{
+  display:none!important;
+}
+.chat-empty-hint{
+  align-self:flex-start;
+  max-width:min(88%,520px);
+  margin:8px 4px;
+  padding:9px 13px;
+  border:1px solid rgba(57,245,255,.12);
+  border-radius:13px;
+  background:rgba(57,245,255,.045);
+  color:#8baebe;
+  font-size:11px;
+  line-height:1.8;
+}
+@media(max-width:620px){
+  body.chat-open .chathead{
+    padding-top:max(10px,env(safe-area-inset-top));
+  }
+}
