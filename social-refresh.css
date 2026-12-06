@@ -20,7 +20,7 @@
 .social-story-viewer strong{color:#fff}
 .social-story-viewer button{position:absolute;top:20px;right:20px;width:42px;height:42px;border:1px solid #ffffff44;border-radius:50%;background:#ffffff18;color:#fff;font-size:26px;cursor:pointer}
 .social-feed-tabs{display:flex;align-items:center;gap:9px;padding:8px clamp(16px,4vw,42px) 16px}
-.feed-tab,.create-post-trigger{border:1px solid rgba(119,185,208,.17);border-radius:999px;background:#111c30;color:#b8c8d9;padding:9px 16px;font:600 11px inherit;cursor:pointer}
+.feed-tab,.create-post-trigger{border:1px solid rgba(119,185,208,.17);border-radius:999px;background:#111c30;color:#b8c8d9;padding:9px 16px;font:600 11px system-ui;cursor:pointer}
 .feed-tab.active{background:#123d43;border-color:#00d9be;color:#a8fff0}
 .create-post-trigger{margin-inline-start:auto;background:#00bfa5;color:#031c1a;border-color:transparent;font-weight:800}
 .social-feed{width:min(100%,650px);margin:0 auto;padding:0 14px 36px;display:grid;gap:16px}
