@@ -1266,12 +1266,13 @@ function setupSocialAuthUI(){
  if(!document.body.dataset.smokeEffects){document.body.dataset.smokeEffects="1";document.addEventListener("pointerdown",event=>{const button=event.target.closest("button,.social-primary,.auth-submit,.auth-facebook");if(!button||button.disabled||button.closest(".social-reels-stage"))return;const rect=button.getBoundingClientRect(),x=event.clientX||rect.left+rect.width/2,y=event.clientY||rect.top+rect.height/2,puff=document.createElement("span");puff.className="wasel-smoke-puff";puff.style.left=x+"px";puff.style.top=y+"px";document.body.append(puff);setTimeout(()=>puff.remove(),850);},{passive:true});}
  setSocialAuthMode("login");
  $("authModeToggle").addEventListener("click",()=>setSocialAuthMode(socialAuthMode==="login"?"signup":"login"));
+ $("authForgotPassword").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(!email){$("authStatus").textContent="اكتب بريدك الإلكتروني أولاً لاستعادة كلمة المرور.";$("authStatus").classList.add("is-error");$("authEmail").focus();return;}const button=$("authForgotPassword");button.disabled=true;$("authStatus").textContent="جارٍ إرسال رابط الاستعادة…";$("authStatus").classList.remove("is-error");try{const client=await loadSocialAuthClient();const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});if(error)throw error;$("authStatus").textContent="إذا كان البريد مسجلاً، فسيصلك رابط لإعادة تعيين كلمة المرور. افحص صندوق الوارد والرسائل غير المرغوب فيها.";}catch(error){$("authStatus").textContent=error.message||"تعذر إرسال رابط الاستعادة.";$("authStatus").classList.add("is-error");}finally{button.disabled=false;}});
  $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();const button=$("authSubmitButton");button.disabled=true;$("authStatus").textContent="جارٍ التحقق من بياناتك…";$("authStatus").classList.remove("is-error");
   try{
    const client=await loadSocialAuthClient(),email=$("authEmail").value.trim().toLowerCase(),password=$("authPassword").value,name=$("authDisplayName").value.trim();
    if(!email||!password)throw new Error("أدخل البريد الإلكتروني وكلمة المرور.");
-   if(password.length<8)throw new Error("كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.");
+   if(socialAuthMode==="signup"&&password.length<8)throw new Error("كلمة المرور الجديدة يجب أن تتكون من 8 أحرف على الأقل.");
    if(socialAuthMode==="signup"){
     if(name.length<2)throw new Error("اكتب اسماً من حرفين على الأقل.");
     const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:authRedirectUrl()}});
@@ -1282,7 +1283,7 @@ function setupSocialAuthUI(){
     const {data,error}=await client.auth.signInWithPassword({email,password});
     if(error)throw error;await activateSocialSession(data.session);
    }
-  }catch(error){$("authStatus").textContent=error.message||"تعذر تسجيل الدخول."; $("authStatus").classList.add("is-error");}
+  }catch(error){const code=error.code||error.name||"";let message=error.message||"تعذر تسجيل الدخول.";if(code==="invalid_credentials"||/invalid login credentials/i.test(message))message="البريد الإلكتروني أو كلمة المرور غير صحيحين. إذا لم تنشئ حساباً من قبل، اختر «أنشئ حساباً جديداً». وإذا نسيت كلمة المرور، استخدم رابط الاستعادة.";else if(code==="email_not_confirmed")message="لم يتم تأكيد بريدك الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";else if(code==="user_already_exists")message="هذا البريد لديه حساب بالفعل. انتقل إلى تسجيل الدخول أو استعد كلمة المرور.";$("authStatus").textContent=message;$("authStatus").classList.add("is-error");}
   finally{button.disabled=false;}
  });
  $("authFacebookButton").addEventListener("click",async()=>{
