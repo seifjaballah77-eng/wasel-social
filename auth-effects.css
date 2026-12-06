@@ -43,3 +43,5 @@
 .auth-legacy-access{display:block;width:100%;margin:10px 0 0;padding:12px 16px;border:1px solid rgba(79,218,190,.35);border-radius:14px;background:rgba(28,116,105,.18);color:#a8f4e4;font:700 13px/1.5 inherit;cursor:pointer;transition:background .2s,border-color .2s}
 .auth-legacy-access:hover{background:rgba(28,116,105,.3);border-color:rgba(79,218,190,.65)}
 .auth-legacy-access[hidden]{display:none!important}
+
+.main-menu-toggle,.app-drawer,.drawer-backdrop{display:none!important}
