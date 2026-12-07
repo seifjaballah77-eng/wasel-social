@@ -1350,7 +1350,13 @@ async function bootWaselAccount(){
   client.auth.onAuthStateChange((event,session)=>{
    if(event==="PASSWORD_RECOVERY"&&session?.user){setTimeout(async()=>{const next=await waselPrompt("أدخل كلمة مرور جديدة من 8 أحرف على الأقل");if(!next)return;if(next.length<8){showWaselToast("كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.");return;}try{const {error}=await client.auth.updateUser({password:next});if(error)throw error;showWaselToast("تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول بها.");}catch(error){showWaselToast(error.message||"تعذر تحديث كلمة المرور.");}},0);}
    if(session?.user&&!session.user.is_anonymous){socialAuthSession=session;headers.Authorization="Bearer "+session.access_token;}
-   else if(event==="SIGNED_OUT"){socialAuthSession=null;delete headers.Authorization;showAuthGate("سجّل الدخول لمتابعة استخدام Wasel.");showLegacyAccessIfEligible();}
+   else if(event==="SIGNED_OUT"){
+     // Reset the app boot flag before leaving the stale authenticated runtime.
+     // A clean reload prevents the next successful login from hitting the
+     // socialAppStarted guard and also clears listeners/timers from the old account.
+     socialAuthSession=null;socialAppStarted=false;delete headers.Authorization;
+     window.location.reload();
+    }
   });
   if(data.session?.user&&!data.session.user.is_anonymous)await activateSocialSession(data.session);
   else{if(data.session?.user?.is_anonymous)await client.auth.signOut();showAuthGate("سجّل الدخول أو أنشئ حساباً جديداً للمتابعة.");await showLegacyAccessIfEligible();}
