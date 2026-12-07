@@ -1250,7 +1250,7 @@ async function enterLegacyWasel(){
   delete headers.Authorization;socialAuthSession=null;
   const rows=await api("wasel_chat_people?select=user_id,account_id&user_id=eq."+encodeURIComponent(id)+"&room_id=eq."+encodeURIComponent(ROOM)+"&limit=1");
   if(!rows.length||rows[0].account_id!=null)throw new Error("لم تعد هذه الهوية مسجلة كحساب قديم. سجّل الدخول أو أنشئ حساباً جديداً.");
-  let name=currentName();if(!name){name=await waselPrompt("اكتب الاسم الذي كنت تستخدمه في واصل:")?.trim()||"";if(name.length<2)throw new Error("اكتب اسماً من حرفين على الأقل.");localStorage.setItem(PROFILE_KEY,name.slice(0,30));}
+  let name=currentName();if(!name){name=(await waselPrompt("اكتب الاسم الذي كنت تستخدمه في واصل:"))?.trim()||"";if(name.length<2)throw new Error("اكتب اسماً من حرفين على الأقل.");localStorage.setItem(PROFILE_KEY,name.slice(0,30));}
   myId=id;localStorage.setItem(ID_KEY,id);legacyMode=true;window.seifIsOwner=false;socialAppStarted=true;hideAuthGate();
   await start();
  }catch(error){showAuthGate(error.message||"تعذر الدخول بالهوية القديمة.",true);}
