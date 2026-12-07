@@ -1,0 +1,282 @@
+/* WASEL — shared visual identity derived from the live login palette.
+   Login markup and auth-effects.css are intentionally untouched. */
+:root{
+  --wasel-mint:#00f5d4;
+  --wasel-violet:#c084fc;
+  --wasel-gold:#fbbf24;
+  --wasel-bg:#070d19;
+  --wasel-panel:rgba(13,24,41,.91);
+  --wasel-panel-soft:rgba(17,31,51,.88);
+  --wasel-border:rgba(0,245,212,.17);
+  --wasel-copy:#edf5ff;
+  --wasel-muted:#9aacc1;
+  --wasel-gradient:linear-gradient(112deg,#00cdb5 0%,#00f5d4 38%,#c084fc 72%,#fbbf24 100%);
+  color-scheme:dark;
+}
+html:has(body.social-view),body.social-view{
+  background:var(--wasel-bg)!important;
+  color:var(--wasel-copy)!important;
+}
+body.social-view{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 5%,rgba(0,245,212,.105),transparent 34%),
+    radial-gradient(ellipse at 88% 92%,rgba(192,132,252,.105),transparent 38%),
+    radial-gradient(ellipse at 52% 45%,rgba(251,191,36,.035),transparent 58%),
+    var(--wasel-bg)!important;
+}
+body.social-view::before{
+  content:"";
+  position:fixed;
+  inset:-24%;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(0,245,212,.075),transparent 32%),
+    radial-gradient(ellipse at 78% 72%,rgba(192,132,252,.075),transparent 35%);
+  filter:blur(22px);
+  animation:waselAmbientDrift 34s ease-in-out infinite alternate;
+}
+@keyframes waselAmbientDrift{
+  from{transform:translate3d(-1.2%,0,0) scale(1)}
+  to{transform:translate3d(1.2%,1%,0) scale(1.035)}
+}
+/* Header, navigation and application surfaces */
+body.social-view .topbar{
+  color:var(--wasel-copy)!important;
+  background:rgba(7,15,28,.82)!important;
+  border-color:rgba(0,245,212,.14)!important;
+  box-shadow:0 8px 32px rgba(0,0,0,.18),inset 0 -1px rgba(255,255,255,.025)!important;
+  backdrop-filter:blur(22px) saturate(135%)!important;
+}
+body.social-view .brand{color:#f5fbff!important}
+body.social-view .brand small{color:#9aacc1!important}
+body.social-view .brandmark{
+  background:linear-gradient(135deg,#00bfa5,#00f5d4 55%,#c084fc)!important;
+  color:#041b19!important;
+  box-shadow:0 5px 24px rgba(0,245,212,.18)!important;
+}
+body.social-view .panel,
+body.social-view .sidebar,
+body.social-view .chat{
+  color:var(--wasel-copy)!important;
+  background:linear-gradient(145deg,rgba(15,28,47,.94),rgba(7,16,30,.96))!important;
+  border-color:var(--wasel-border)!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.035)!important;
+}
+body.social-view .sidehead,
+body.social-view .chathead,
+body.social-view .composerwrap{
+  background:rgba(10,21,37,.74)!important;
+  border-color:rgba(148,163,184,.12)!important;
+}
+body.social-view .sidehead h1,
+body.social-view .chatperson h2,
+body.social-view .social-page-head h2,
+body.social-view .settings-topline h2{color:#f4fbff!important}
+body.social-view .chatperson p,
+body.social-view .personmeta small,
+body.social-view .composerhint,
+body.social-view .privacyhint,
+body.social-view .eyebrow,
+body.social-view footer{color:var(--wasel-muted)!important}
+body.social-view .chatlog{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(0,245,212,.045),transparent 42%),
+    radial-gradient(ellipse at 90% 88%,rgba(192,132,252,.045),transparent 44%),
+    rgba(7,15,27,.78)!important;
+  color:var(--wasel-copy)!important;
+}
+/* People list and chat bubbles: stable cards, restrained hover only */
+body.social-view .person{
+  color:var(--wasel-copy)!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+  transition:background .22s ease,border-color .22s ease!important;
+}
+body.social-view .person:hover,
+body.social-view .person.active{
+  transform:none!important;
+  background:linear-gradient(100deg,rgba(0,245,212,.09),rgba(192,132,252,.055))!important;
+  border-color:rgba(0,245,212,.22)!important;
+}
+body.social-view .avatar{
+  background:linear-gradient(145deg,rgba(0,245,212,.18),rgba(192,132,252,.2))!important;
+  color:#a5fff2!important;
+  border:1px solid rgba(0,245,212,.2)!important;
+}
+body.social-view .bubble:not(.mine){
+  background:linear-gradient(145deg,rgba(23,39,60,.96),rgba(15,28,46,.96))!important;
+  border:1px solid rgba(148,163,184,.12);
+  color:#eaf2fc!important;
+}
+body.social-view .bubble.mine{
+  background:linear-gradient(120deg,#087f78,#00a98f 58%,#168f9c)!important;
+  border:1px solid rgba(0,245,212,.24);
+  color:#f4fffd!important;
+  box-shadow:0 7px 22px rgba(0,190,165,.12)!important;
+}
+body.social-view .welcome{color:#a9bbcf!important}
+body.social-view .welcome h3{color:#f0f8ff!important}
+body.social-view .welcomeicon{
+  color:#9af8e8!important;
+  background:linear-gradient(145deg,rgba(0,245,212,.14),rgba(192,132,252,.14))!important;
+  border:1px solid rgba(0,245,212,.16);
+}
+/* Inputs, action buttons and controls */
+body.social-view input:not([type=file]):not([type=checkbox]):not([type=radio]),
+body.social-view textarea,
+body.social-view select{
+  color:var(--wasel-copy)!important;
+  background:rgba(4,13,26,.82)!important;
+  border-color:rgba(148,163,184,.2)!important;
+}
+body.social-view input::placeholder,
+body.social-view textarea::placeholder{color:#8295ac!important}
+body.social-view input:focus,
+body.social-view textarea:focus,
+body.social-view select:focus{
+  border-color:rgba(0,245,212,.68)!important;
+  box-shadow:0 0 0 3px rgba(0,245,212,.09),0 0 20px rgba(0,245,212,.07)!important;
+  outline:none!important;
+}
+body.social-view button,
+body.social-view .side-action,
+body.social-view .head-icon,
+body.social-view .sidebar-icon,
+body.social-view .mode-toggle,
+body.social-view .install-app-button,
+body.social-view .attach-button,
+body.social-view .attach-option{
+  transition:color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+body.social-view .messageform button,
+body.social-view .primary-button,
+body.social-view .settings-savebar button,
+body.social-view .wasel-dialog-actions #waselDialogConfirm{
+  background:var(--wasel-gradient)!important;
+  background-size:180% 100%!important;
+  color:#041b19!important;
+  border:1px solid rgba(0,245,212,.35)!important;
+  box-shadow:0 7px 22px rgba(0,245,212,.13)!important;
+}
+body.social-view button:hover,
+body.social-view .side-action:hover,
+body.social-view .head-icon:hover,
+body.social-view .sidebar-icon:hover{
+  border-color:rgba(0,245,212,.34)!important;
+  box-shadow:0 0 18px rgba(0,245,212,.075)!important;
+}
+body.social-view button:active{transform:translateY(0)!important}
+/* Settings, menus, cards and dialogs share the login's glass palette */
+body.social-view .settings-sidebar,
+body.social-view .settings-feature-card,
+body.social-view .settings-theme-preview,
+body.social-view .settings-savebar,
+body.social-view .social-settings-card,
+body.social-view .social-insights-card,
+body.social-view .social-menu-account,
+body.social-view .social-tool-card,
+body.social-view .social-menu-setting,
+body.social-view .modal-card,
+body.social-view .namecard,
+body.social-view .sidebar-menu,
+body.social-view .chat-menu,
+body.social-view .attachment-menu,
+body.social-view .emoji-picker-full,
+body.social-view .wasel-dialog-card{
+  color:var(--wasel-copy)!important;
+  border-color:rgba(0,245,212,.17)!important;
+  background:linear-gradient(145deg,rgba(15,29,48,.97),rgba(7,16,30,.98))!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)!important;
+}
+body.social-view .settings-tab{color:#eaf3ff!important}
+body.social-view .settings-tab:hover,
+body.social-view .settings-tab.is-active{
+  border-color:rgba(0,245,212,.25)!important;
+  background:linear-gradient(100deg,rgba(0,245,212,.1),rgba(192,132,252,.06))!important;
+}
+body.social-view .settings-tab>i,
+body.social-view .settings-feature-icon,
+body.social-view .settings-orb{
+  color:#9af8e8!important;
+  border-color:rgba(0,245,212,.22)!important;
+  background:linear-gradient(145deg,rgba(0,245,212,.13),rgba(192,132,252,.12))!important;
+}
+body.social-view .settings-kicker,
+body.social-view .settings-panel-heading>span{color:#7ef5e2!important}
+body.social-view .settings-panel-heading h3,
+body.social-view .settings-feature-card strong,
+body.social-view .settings-theme-preview strong{color:#f4fbff!important}
+body.social-view .settings-panel-heading p,
+body.social-view .settings-feature-card p,
+body.social-view .settings-theme-preview p,
+body.social-view .settings-note{color:#a8b9cd!important}
+body.social-view .settings-feature-card button,
+body.social-view .settings-action-button{
+  color:#9af8e8!important;
+  border-color:rgba(0,245,212,.28)!important;
+  background:rgba(0,245,212,.075)!important;
+}
+body.social-view .settings-savebar{color:#b5c5d8!important}
+body.social-view .theme-preview-window{background:#07101e!important;border-color:rgba(0,245,212,.2)!important}
+body.social-view .theme-preview-bubble{
+  background:linear-gradient(120deg,#087f78,#00a98f)!important;
+  border-color:rgba(0,245,212,.25)!important;color:#fff!important;
+}
+body.social-view .wasel-toast{
+  color:#f4fbff!important;
+  border-color:rgba(0,245,212,.3)!important;
+  background:rgba(9,22,38,.96)!important;
+  box-shadow:0 16px 50px rgba(0,0,0,.42),0 0 24px rgba(0,245,212,.07)!important;
+}
+body.social-view .wasel-toast-mark,
+body.social-view .wasel-dialog-mark{
+  color:#8fffee!important;
+  background:rgba(0,245,212,.1)!important;
+}
+body.social-view .wasel-dialog{background:rgba(2,7,15,.76)!important}
+body.social-view .wasel-dialog-card h3{color:#f4fbff!important}
+body.social-view .wasel-dialog-card p{color:#b7c7d9!important}
+body.social-view .wasel-dialog-actions button{
+  color:#e8f2ff!important;
+  border-color:rgba(148,163,184,.2)!important;
+  background:rgba(255,255,255,.04)!important;
+}
+/* Keep the owner identity distinct, but let it belong to the same system. */
+body.social-view .seif-owner-name{color:#f5d58b!important;text-shadow:0 0 12px rgba(251,191,36,.17)!important}
+body.social-view .seif-owner-person{border-color:rgba(251,191,36,.3)!important}
+/* Prevent card jumping and excessive motion across the application. */
+body.social-view .social-tool-card,
+body.social-view .social-settings-card,
+body.social-view .social-insights-card,
+body.social-view .settings-feature-card,
+body.social-view .settings-theme-preview,
+body.social-view .settings-tab,
+body.social-view .person{
+  transform:none!important;
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,color .22s ease!important;
+}
+body.social-view .social-tool-card:hover,
+body.social-view .social-tool-card:focus-visible{
+  transform:none!important;
+  border-color:rgba(0,245,212,.32)!important;
+}
+@media(max-width:760px){
+  body.social-view .panel{box-shadow:none!important}
+  body.social-view .settings-sidebar{background:rgba(10,21,37,.9)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.social-view::before{animation:none!important}
+  body.social-view *,
+  body.social-view *::before,
+  body.social-view *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
