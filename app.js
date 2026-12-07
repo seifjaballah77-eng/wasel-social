@@ -1227,7 +1227,7 @@ function setupWaselSocial(){
 }
 
 /* Account authentication — email/password and Facebook OAuth */
-let socialAuthClient=null,socialAuthSession=null,socialAuthReady=null,socialAppStarted=false,socialAuthMode="login",legacyMode=false;
+let socialAuthClient=null,socialAuthSession=null,socialAuthReady=null,socialAppStarted=false,socialAuthMode="login",legacyMode=false,guestMode=false;
 let socialReelsCache=[],socialReelsLoaded=false,socialReelsLoading=false;
 const WASel_OWNER_AUTH_ID="4ce247c3-6439-40b4-8de7-0130895f3e01";
 async function showLegacyAccessIfEligible(){
@@ -1257,6 +1257,17 @@ async function enterLegacyWasel(){
  finally{button.disabled=false;button.textContent="دخول المستخدمين السابقين";}
 }
 function authRedirectUrl(){return window.location.origin+window.location.pathname;}
+function enterGuestWasel(){
+ if(socialAppStarted){guestMode=true;hideAuthGate();installGuestAccountButton();return;}
+ delete headers.Authorization;socialAuthSession=null;legacyMode=true;guestMode=true;window.seifIsOwner=false;socialAppStarted=true;hideAuthGate();
+ start().catch(error=>{socialAppStarted=false;showAuthGate("تعذر تشغيل وضع الضيف: "+(error.message||"حاول مرة أخرى."),true);});
+}
+function installGuestAccountButton(){
+ const host=document.querySelector(".topright");if(!host)return;
+ let button=$("guestAccountButton");
+ if(!button){button=document.createElement("button");button.id="guestAccountButton";button.type="button";button.className="install-app-button";button.textContent="تسجيل الدخول";button.title="تسجيل الدخول أو إنشاء حساب";host.insertBefore(button,host.firstChild);button.addEventListener("click",()=>showAuthGate("سجّل الدخول أو أنشئ حساباً، أو تابع كضيف."));}
+ button.hidden=!guestMode;
+}
 function showAuthGate(message="",error=false){document.body.classList.add("auth-required");$("authGate").hidden=false;const note=$("authStatus");note.textContent=message;note.classList.toggle("is-error",error);}
 function hideAuthGate(){document.body.classList.remove("auth-required");document.documentElement.classList.remove("wasel-auth-pending");$("authGate").hidden=true;}
 function runLoginCinematicIntro(session){
@@ -1291,7 +1302,7 @@ async function loadSocialAuthClient(){
 async function activateSocialSession(session){
  if(!session?.user?.id||session.user.is_anonymous===true){showAuthGate("يلزم تسجيل الدخول بحساب بريد إلكتروني أو Facebook.",true);return;}
  if(socialAppStarted){window.location.reload();return;}
- socialAuthSession=session;
+ socialAuthSession=session;guestMode=false;
  // Sign in directly without a forced cinematic intro.
  const previousId=localStorage.getItem(ID_KEY);
  if(previousId&&previousId!==session.user.id)localStorage.setItem("wasel-legacy-chat-id-v1",previousId);
@@ -1335,6 +1346,7 @@ function setupSocialAuthUI(){
 
  if(!document.body.dataset.smokeEffects){document.body.dataset.smokeEffects="1";document.addEventListener("pointerdown",event=>{const button=event.target.closest("button,.social-primary,.auth-submit,.auth-facebook");if(!button||button.disabled||button.closest(".social-reels-stage"))return;const rect=button.getBoundingClientRect(),x=event.clientX||rect.left+rect.width/2,y=event.clientY||rect.top+rect.height/2,puff=document.createElement("span");puff.className="wasel-smoke-puff";puff.style.left=x+"px";puff.style.top=y+"px";document.body.append(puff);setTimeout(()=>puff.remove(),850);},{passive:true});}
  setSocialAuthMode("login");
+ const guestButton=document.createElement("button");guestButton.type="button";guestButton.className="auth-facebook auth-guest-continue";guestButton.textContent="المتابعة كضيف";guestButton.addEventListener("click",enterGuestWasel);const authCard=$("authGate")?.querySelector(".auth-card");if(authCard&&!authCard.querySelector(".auth-guest-continue"))authCard.insertBefore(guestButton,$("authForgotPassword"));
  $("legacyAccessButton")?.addEventListener("click",enterLegacyWasel);
  $("authModeToggle").addEventListener("click",async()=>setSocialAuthMode(socialAuthMode==="login"?"signup":"login"));
  $("authForgotPassword").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(!email){$("authStatus").textContent="اكتب بريدك الإلكتروني أولاً لاستعادة كلمة المرور.";$("authStatus").classList.add("is-error");$("authEmail").focus();return;}const button=$("authForgotPassword");button.disabled=true;$("authStatus").textContent="جارٍ إرسال رابط الاستعادة…";$("authStatus").classList.remove("is-error");try{const client=await loadSocialAuthClient();const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});if(error)throw error;$("authStatus").textContent="إذا كان البريد مسجلاً، فسيصلك رابط لإعادة تعيين كلمة المرور. افحص صندوق الوارد والرسائل غير المرغوب فيها.";}catch(error){$("authStatus").textContent=error.message||"تعذر إرسال رابط الاستعادة.";$("authStatus").classList.add("is-error");}finally{button.disabled=false;}});
@@ -1354,16 +1366,13 @@ async function bootWaselAccount(){
    if(event==="PASSWORD_RECOVERY"&&session?.user){setTimeout(async()=>{const next=await waselPrompt("أدخل كلمة مرور جديدة من 8 أحرف على الأقل");if(!next)return;if(next.length<8){showWaselToast("كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.");return;}try{const {error}=await client.auth.updateUser({password:next});if(error)throw error;showWaselToast("تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول بها.");}catch(error){showWaselToast(error.message||"تعذر تحديث كلمة المرور.");}},0);}
    if(session?.user&&!session.user.is_anonymous){socialAuthSession=session;headers.Authorization="Bearer "+session.access_token;}
    else if(event==="SIGNED_OUT"){
-     // Reset the app boot flag before leaving the stale authenticated runtime.
-     // A clean reload prevents the next successful login from hitting the
-     // socialAppStarted guard and also clears listeners/timers from the old account.
-     socialAuthSession=null;socialAppStarted=false;delete headers.Authorization;
-     window.location.reload();
-    }
+    socialAuthSession=null;socialAppStarted=false;delete headers.Authorization;
+    window.location.reload();
+   }
   });
   if(data.session?.user&&!data.session.user.is_anonymous)await activateSocialSession(data.session);
-  else{if(data.session?.user?.is_anonymous)await client.auth.signOut();showAuthGate("سجّل الدخول أو أنشئ حساباً جديداً للمتابعة.");await showLegacyAccessIfEligible();}
- }catch(error){showAuthGate("تعذر الاتصال بنظام الحسابات: "+(error.message||"تحقق من اتصالك."),true);await showLegacyAccessIfEligible();}
+  else{if(data.session?.user?.is_anonymous)await client.auth.signOut();enterGuestWasel();}
+ }catch(error){console.warn("Wasel auth unavailable; continuing in guest mode",error);enterGuestWasel();}
 }
 function socialReelUrl(path){return socialAuthClient.storage.from("reels").getPublicUrl(path).data.publicUrl;}
 function renderSocialReels(){
@@ -1418,7 +1427,7 @@ async function uploadSocialReel(event){
  }catch(error){status("تعذر نشر المقطع: "+(error.message||"حاول مرة أخرى."),true);}
  finally{button.disabled=false;event.target.value="";}
 }
-async function start(){setTimeout(showFullscreenPrompt,15000);await loadPublicAppSettings();await setupSeifOwnerTools();if(selectedId&&!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);}setupMobileNavigation();setupMobileKeyboard();setupWaselSocial();installPrivacyControls();installOfflineQueue();setupExtras();installFloatingActions();ensureLocalAccount();setupAutoLock();applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);const name=currentName();$("nameSetup").hidden=Boolean(name);$("identity").textContent=name?"أهلاً، "+name:"لم تختر اسمًا بعد";$("setupNotice").hidden=true;$("setupNotice").textContent=""; $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;renderPeople();if(name){refresh();}setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();refresh();}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();refresh();}},5000);}
+async function start(){installGuestAccountButton();setTimeout(showFullscreenPrompt,15000);await loadPublicAppSettings();await setupSeifOwnerTools();if(selectedId&&!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);}setupMobileNavigation();setupMobileKeyboard();setupWaselSocial();installPrivacyControls();installOfflineQueue();setupExtras();installFloatingActions();ensureLocalAccount();setupAutoLock();applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);const name=currentName();$("nameSetup").hidden=Boolean(name);$("identity").textContent=name?"أهلاً، "+name:"لم تختر اسمًا بعد";$("setupNotice").hidden=true;$("setupNotice").textContent=""; $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;renderPeople();if(name){refresh();}setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();refresh();}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();refresh();}},5000);}
 
 const notificationsButton=$("notificationsButton");if(notificationsButton&&!notificationsButton.dataset.ready){notificationsButton.dataset.ready="1";notificationsButton.addEventListener("click",async()=>{if(("Notification"in window)&&Notification.permission==="granted"&&localStorage.getItem(NOTIFY_KEY)==="on"){localStorage.setItem(NOTIFY_KEY,"off");syncNotificationButton();status("تم إيقاف إشعارات الرسائل على هذا الجهاز.");return;}await enableNotifications();});syncNotificationButton();}
 const manualRefreshButton=$("manualRefresh");if(manualRefreshButton&&!manualRefreshButton.dataset.ready){manualRefreshButton.dataset.ready="1";manualRefreshButton.addEventListener("click",async()=>{if(manualRefreshButton.disabled)return;manualRefreshButton.disabled=true;manualRefreshButton.setAttribute("aria-busy","true");manualRefreshButton.title="جارٍ تحديث التطبيق…";try{if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(reg=>reg.unregister()));}if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(key=>caches.delete(key)));}}catch(e){}const url=new URL(window.location.href);url.searchParams.set("refresh",String(Date.now()));window.location.replace(url.toString());});}
