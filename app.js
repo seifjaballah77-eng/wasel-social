@@ -74,6 +74,19 @@ function addSeifCrown(parent){
 function contactRestrictionNotice(){status("تم حظر التواصل بين هذا الحساب وحساب roua في هذه الواجهة. يلزم أيضًا تفعيل قيد قاعدة البيانات.",true);}
 function currentPhoto(){return localStorage.getItem(PHOTO_KEY)||"";}
 function initials(name){return (name||"").trim().charAt(0)||"؟";}
+function setAvatarFallback(element,name){
+ if(!element)return;
+ element.replaceChildren();
+ const label=String(name||"").trim();
+ if(label){element.textContent=initials(label);element.classList.add("avatar-initial-fallback");return;}
+ element.classList.add("avatar-icon-fallback");
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
+ const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+ path.setAttribute("d","M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z");
+ path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");path.setAttribute("stroke-width","1.7");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
+ svg.append(path);element.append(svg);
+}
 function timeLabel(value){const time=new Date(value).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});return "\u2066"+time+"\u2069";}
 function lastSeenLabel(value){const date=new Date(value);if(!Number.isFinite(date.getTime()))return "وقت غير معروف";const seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));const plural=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?few:many;if(seconds<60)return "منذ لحظات";if(seconds<3600){const n=Math.floor(seconds/60);return "منذ "+n+" "+plural(n,"دقيقة","دقيقتين","دقائق","دقيقة");}if(seconds<86400){const n=Math.floor(seconds/3600);return "منذ "+n+" "+plural(n,"ساعة","ساعتين","ساعات","ساعة");}if(seconds<30*86400){const n=Math.floor(seconds/86400);return "منذ "+n+" "+plural(n,"يوم","يومين","أيام","يوماً");}return "بتاريخ "+date.toLocaleDateString("ar-TN",{day:"numeric",month:"long",year:"numeric"});}function messagePreviewText(message){if(!message)return "رسالة";if(message.deleted_at)return "تم حذف الرسالة";const body=String(message.body||"");if(body.startsWith(CALL_LOG_PREFIX)){const bits=body.split("|");const kind=bits[1]==="video"?"فيديو":"صوتية";const outcome=bits[2]==="completed"?"مكتملة":bits[2]==="missed"?"فائتة":bits[2]==="declined"?"مرفوضة":"غير مكتملة";return "مكالمة "+kind+" · "+outcome;}if(message.audio_data)return "رسالة صوتية";if(message.image_data)return body||"صورة";return body.trim()||"رسالة";}
 function escapeText(v){return String(v??"");}
@@ -567,7 +580,7 @@ function renderPeople(){
  if(!matches.length){const e=document.createElement("div");e.className="empty";e.textContent=query?"لا يوجد شخص بهذا الاسم. تأكد أن صديقك فتح الموقع وكتب اسمه.":"لا يوجد أشخاص بعد. افتح الموقع واكتب اسمك.";root.appendChild(e);}
  for(const p of matches){
   const isSeif=p.user_id===SEIF_ARABIC_ID;const online=now-new Date(p.last_seen).getTime()<90000,b=document.createElement("button");b.type="button";b.className="person"+(p.user_id===selectedId?" active":"")+(isSeif?" seif-owner-person":"");
-  const av=document.createElement("span");av.className="avatar"+(isSeif?" seif-owner-avatar":"");if(p.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";av.appendChild(img);}else av.textContent=initials(p.display_name);
+  const av=document.createElement("span");av.className="avatar"+(isSeif?" seif-owner-avatar":"");if(p.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";av.appendChild(img);}else setAvatarFallback(av,p.display_name);
   const meta=document.createElement("span");meta.className="personmeta";
   const top=document.createElement("span");top.className="person-topline";const strong=document.createElement("strong");strong.textContent=isSeif?"سيف":(p.display_name||"مستخدم")+(p.user_id===myId?" (أنت)":"");applyUserNameColor(strong,p);if(isSeif){strong.classList.add("seif-owner-name");}top.appendChild(strong);if(isSeif)addSeifCrown(top);if(p.is_verified){const verified=document.createElement("span");verified.className="seif-verified-badge "+(p.badge_type==="gold"?"is-gold":"is-blue");verified.textContent=p.badge_type==="gold"?"✦":"✓";verified.title=p.badge_type==="gold"?"توثيق ذهبي رسمي من إدارة Seif Messages":"توثيق أزرق من إدارة Seif Messages";verified.setAttribute("aria-label",verified.title);top.appendChild(verified);}
   const last=lastMessagesByUser[p.user_id];if(last){const tm=document.createElement("small");tm.className="person-time";tm.textContent=timeLabel(last.created_at);top.appendChild(tm);}
@@ -595,7 +608,7 @@ async function selectPerson(id){
  if(!canContact(id)){contactRestrictionNotice();return;}
  if(id!==myId&&!await unlockChatIfNeeded(id))return;selectedId=id;localStorage.setItem(SELECTED_KEY,id);if(window.matchMedia("(max-width: 620px)").matches&&!document.body.classList.contains("mobile-chat-open")){history.pushState({seifChatView:true},"",location.href);mobileChatHistoryActive=true;}document.body.classList.add("mobile-chat-open","chat-open");const chatPanel=document.querySelector(".chat");if(chatPanel){chatPanel.classList.remove("is-entering");requestAnimationFrame(()=>{chatPanel.classList.add("is-entering");chatPanel.addEventListener("animationend",async()=>chatPanel.classList.remove("is-entering"),{once:true});});}document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="people"));
  const p=people.find(x=>x.user_id===id);$("chatTitle").textContent=p?(id===myId?"ملاحظاتي":p.display_name):"المحادثة";if(p)applyUserNameColor($("chatTitle"),p);else $("chatTitle")?.classList.remove("user-name-color");updateChatSubtitle();
- applyChatBackground();const muteMap=JSON.parse(localStorage.getItem(MUTE_KEY)||"{}");$("muteChat").textContent=muteMap[id]?uiIcon("bellOff")+" إلغاء كتم المحادثة":uiIcon("bell")+" كتم المحادثة";$("chatAvatar").classList.toggle("seif-owner-avatar",id===SEIF_ARABIC_ID);$("chatAvatar").replaceChildren();if(p?.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";$("chatAvatar").appendChild(img);}else $("chatAvatar").textContent=initials(p?.display_name||"S");
+ applyChatBackground();const muteMap=JSON.parse(localStorage.getItem(MUTE_KEY)||"{}");$("muteChat").textContent=muteMap[id]?uiIcon("bellOff")+" إلغاء كتم المحادثة":uiIcon("bell")+" كتم المحادثة";$("chatAvatar").classList.toggle("seif-owner-avatar",id===SEIF_ARABIC_ID);$("chatAvatar").replaceChildren();if(p?.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";$("chatAvatar").appendChild(img);}else setAvatarFallback($("chatAvatar"),p?.display_name);
  $("messageText").disabled=!p||id===myId;$("sendMessage").disabled=!p||id===myId;$("chatImage").disabled=!p||id===myId;$("cameraImage").disabled=!p||id===myId;$("chatDocument").disabled=!p||id===myId;$("chatAudio").disabled=!p||id===myId;
  status(id===myId?"هذه مساحتك الشخصية. اختر صديقك لإرسال رسالة.":"المحادثة مع "+(p?.display_name||"صديقك"));renderPeople();lastSignature="";await loadMessages();
 }
@@ -798,7 +811,7 @@ async function handleSharedLink(){
 function openContactProfile(personId=selectedId){
  const p=people.find(x=>x.user_id===personId);if(!p)return;
  const root=$("contactProfile");root.replaceChildren();const avatar=document.createElement("div");avatar.className="avatar profile-avatar";
- if(p.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";avatar.appendChild(img);}else avatar.textContent=initials(p.display_name);
+ if(p.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";avatar.appendChild(img);}else setAvatarFallback(avatar,p.display_name);
  const name=document.createElement("h2");name.textContent=p.user_id===SEIF_ARABIC_ID?"سيف":p.display_name||"جهة اتصال";if(p.user_id===SEIF_ARABIC_ID){name.classList.add("seif-owner-name");addSeifCrown(name);}
  const online=Date.now()-new Date(p.last_seen).getTime()<90000;const state=document.createElement("p");state.textContent=online?"متصل الآن":"آخر ظهور: "+lastSeenLabel(p.last_seen);
  const share=document.createElement("button");share.type="button";share.className="primary-button share-link-button";share.textContent="مشاركة رابط الملف الشخصي";
