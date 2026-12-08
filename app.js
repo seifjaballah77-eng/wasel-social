@@ -1427,7 +1427,29 @@ async function uploadSocialReel(event){
  }catch(error){status("تعذر نشر المقطع: "+(error.message||"حاول مرة أخرى."),true);}
  finally{button.disabled=false;event.target.value="";}
 }
-async function start(){installGuestAccountButton();setTimeout(showFullscreenPrompt,15000);await loadPublicAppSettings();await setupSeifOwnerTools();if(selectedId&&!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);}setupMobileNavigation();setupMobileKeyboard();setupWaselSocial();installPrivacyControls();installOfflineQueue();setupExtras();installFloatingActions();ensureLocalAccount();setupAutoLock();applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);const name=currentName();$("nameSetup").hidden=Boolean(name);$("identity").textContent=name?"أهلاً، "+name:"لم تختر اسمًا بعد";$("setupNotice").hidden=true;$("setupNotice").textContent=""; $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;renderPeople();if(name){refresh();}setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();refresh();}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();refresh();}},5000);}
+async function start(){
+ const safeInit=async(label,fn)=>{try{return await fn();}catch(error){console.error("Wasel "+label+" initialization failed",error);status("تعذر تشغيل جزء من التطبيق ("+label+"): "+(error.message||"خطأ غير معروف"),true);return null;}};
+ installGuestAccountButton();setTimeout(showFullscreenPrompt,15000);
+ await loadPublicAppSettings();
+ await safeInit("أدوات المالك",setupSeifOwnerTools);
+ if(selectedId&&!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);}
+ await safeInit("التنقل",setupMobileNavigation);
+ await safeInit("لوحة المفاتيح",setupMobileKeyboard);
+ await safeInit("الواجهة الاجتماعية",setupWaselSocial);
+ await safeInit("الخصوصية",installPrivacyControls);
+ await safeInit("الرسائل غير المتصلة",installOfflineQueue);
+ await safeInit("الأدوات الإضافية",setupExtras);
+ await safeInit("الأزرار العائمة",installFloatingActions);
+ ensureLocalAccount();setupAutoLock();
+ applyTheme(localStorage.getItem(THEME_KEY)||"blue");applyMode(localStorage.getItem(MODE_KEY)||"dark",false);
+ const name=currentName();$("nameSetup").hidden=Boolean(name);$("identity").textContent=name?"أهلاً، "+name:"لم تختر اسمًا بعد";$("setupNotice").hidden=true;$("setupNotice").textContent="";
+ $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;
+ renderPeople();
+ // The directory is public: load existing people even before this guest chooses a display name.
+ try{await loadPeople();}catch(error){console.error("Wasel people directory failed",error);status("تعذر تحميل الأشخاص: "+(error.message||"تحقق من الاتصال."),true);}
+ if(name)refresh();
+ setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}},5000);
+}
 
 const notificationsButton=$("notificationsButton");if(notificationsButton&&!notificationsButton.dataset.ready){notificationsButton.dataset.ready="1";notificationsButton.addEventListener("click",async()=>{if(("Notification"in window)&&Notification.permission==="granted"&&localStorage.getItem(NOTIFY_KEY)==="on"){localStorage.setItem(NOTIFY_KEY,"off");syncNotificationButton();status("تم إيقاف إشعارات الرسائل على هذا الجهاز.");return;}await enableNotifications();});syncNotificationButton();}
 const manualRefreshButton=$("manualRefresh");if(manualRefreshButton&&!manualRefreshButton.dataset.ready){manualRefreshButton.dataset.ready="1";manualRefreshButton.addEventListener("click",async()=>{if(manualRefreshButton.disabled)return;manualRefreshButton.disabled=true;manualRefreshButton.setAttribute("aria-busy","true");manualRefreshButton.title="جارٍ تحديث التطبيق…";try{if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(reg=>reg.unregister()));}if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(key=>caches.delete(key)));}}catch(e){}const url=new URL(window.location.href);url.searchParams.set("refresh",String(Date.now()));window.location.replace(url.toString());});}
