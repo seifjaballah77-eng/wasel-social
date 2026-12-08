@@ -1446,7 +1446,18 @@ async function start(){
  $("messageText").disabled=true;$("sendMessage").disabled=true;$("chatImage").disabled=true;
  renderPeople();
  // The directory is public: load existing people even before this guest chooses a display name.
- try{await loadPeople();}catch(error){console.error("Wasel people directory failed",error);status("تعذر تحميل الأشخاص: "+(error.message||"تحقق من الاتصال."),true);}
+ try{
+  await loadPeople();
+  if(!people.length){
+   const root=$("people");
+   if(root){root.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent="لم تُرجع قاعدة البيانات أي أشخاص لهذا الحساب. تحقق من الجلسة وصلاحيات قراءة قائمة الأشخاص.";root.append(empty);}
+  }
+ }catch(error){
+  console.error("Wasel people directory failed",error);
+  const root=$("people");
+  if(root){root.replaceChildren();const empty=document.createElement("div");empty.className="empty error";empty.textContent="تعذر تحميل الأشخاص: "+(error.message||"تحقق من الاتصال والصلاحيات.");root.append(empty);}
+  status("تعذر تحميل الأشخاص: "+(error.message||"تحقق من الاتصال."),true);
+ }
  if(name)refresh();
  setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}},5000);
 }
@@ -1635,8 +1646,9 @@ window.seifModerationAction=async(action,userId,extra={})=>{
 };
 let seifOwnerClient=null,seifOwnerLoading=null;
 async function loadSeifOwnerClient(){
- if(!socialAuthClient||!socialAuthSession?.access_token)throw new Error("سجّل الدخول بحساب المالك أولاً.");
- return socialAuthClient;
+ if(!socialAuthClient||!socialAuthSession?.access_token)throw new Error("جلسة الحساب غير متاحة. سجّل الدخول بحساب المالك أولاً.");
+ seifOwnerClient=socialAuthClient;
+ return seifOwnerClient;
 }
 
 function playFirstConversationBurst(){const root=$("people");if(!root)return;root.classList.remove("first-message-burst");void root.offsetWidth;root.classList.add("first-message-burst");setTimeout(()=>root.classList.remove("first-message-burst"),1150);}
@@ -1850,15 +1862,23 @@ const currentGoldDeviceId=ownerGoldDeviceId();let activeGoldDeviceId=registeredG
 }
 async function setupSeifOwnerTools(){
  try{
-  const client=await loadSeifOwnerClient();const {data:{session}}=await client.auth.getSession();
-  if(!session?.user||session.user.id!=="4ce247c3-6439-40b4-8de7-0130895f3e01")return;
-  const {data:role,error}=await client.from("seif_admin_roles").select("role,gold_device_id").eq("user_id",session.user.id).maybeSingle();
-  if(error||role?.role!=="owner")return;
+  const client=await loadSeifOwnerClient();
+  const {data:userData,error:userError}=await client.auth.getUser();
+  if(userError)throw userError;
+  const ownerUser=userData?.user;
+  if(!ownerUser||ownerUser.id!==WASel_OWNER_AUTH_ID){window.seifIsOwner=false;return;}
+  const {data:role,error:roleError}=await client.from("seif_admin_roles").select("role,gold_device_id").eq("user_id",ownerUser.id).maybeSingle();
+  if(roleError)throw roleError;
+  if(role?.role!=="owner"){window.seifIsOwner=false;return;}
   window.seifIsOwner=true;
   createOwnerPanel(role.gold_device_id);
   await loadPeople();
+  renderPeople();
   try{await window.seifModerationAction("verify",myId,{display_name:currentName()||"Seif"});}catch(verifyError){console.warn("Owner profile verification could not be synced",verifyError);}
- }catch(error){console.warn("Owner panel is not available",error);}
+ }catch(error){
+  console.error("Owner authorization check failed",error);
+  status("تعذر التحقق من صلاحيات المالك: "+(error.message||"أعد تسجيل الدخول بحساب المالك."),true);
+ }
 }
 
 // SEIF MESSAGES: device preview, export/import, pinned messages and search navigation.
