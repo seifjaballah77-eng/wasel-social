@@ -747,7 +747,7 @@ async function editMessage(m){
 }
 function updateSearchMatches(){messageSearchMatches=messageSearchTerm?messages.filter(m=>(m.body||"").toLocaleLowerCase().includes(messageSearchTerm)):[];messageSearchIndex=messageSearchMatches.length?Math.min(messageSearchIndex,messageSearchMatches.length-1):0;const count=document.getElementById("messageSearchCount");if(count)count.textContent=messageSearchMatches.length?`${messageSearchIndex+1} / ${messageSearchMatches.length}`:"0 / 0";}
 function moveSearchResult(direction){updateSearchMatches();if(!messageSearchMatches.length){status("لا توجد نتائج بحث في هذه المحادثة.");return;}messageSearchIndex=(messageSearchIndex+direction+messageSearchMatches.length)%messageSearchMatches.length;renderMessages();const id=String(messageSearchMatches[messageSearchIndex].id);requestAnimationFrame(()=>{const target=[...$("chatLog").querySelectorAll(".message-item")].find(x=>x.dataset.messageId===id);target?.scrollIntoView({behavior:"smooth",block:"center"});target?.querySelector(".bubble")?.classList.add("is-highlighted");});updateSearchMatches();}
-function handleChatMenu(action){
+async function handleChatMenu(action){
  $("chatMenu").hidden=true;$("chatMenuButton").setAttribute("aria-expanded","false");
  if(action==="mute"){return;}if(action==="contact"){openContactProfile();return;}
  if(action==="media"){const imgs=messages.filter(m=>m.image_data&&!m.deleted_at);if(!imgs.length){status("لا توجد صور في هذه المحادثة بعد.");return;}openImageViewer(imgs[0].image_data);return;}
