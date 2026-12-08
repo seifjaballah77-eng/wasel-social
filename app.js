@@ -1358,8 +1358,8 @@ function setupSocialAuthUI(){
  });
 }
 async function bootWaselAccount(){
- setupSocialAuthUI();
  try{
+  setupSocialAuthUI();
   const client=await loadSocialAuthClient();
   const {data,error}=await client.auth.getSession();if(error)throw error;
   client.auth.onAuthStateChange((event,session)=>{
