@@ -1289,8 +1289,9 @@ async function loadSocialAuthClient(){
     const script=document.createElement("script");
     script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js";
     script.crossOrigin="anonymous";
-    script.onload=()=>window.supabase?.createClient?resolve():reject(new Error("تعذر تحميل مكتبة تسجيل الدخول."));
-    script.onerror=()=>reject(new Error("تعذر تحميل مكتبة تسجيل الدخول."));
+    const loadTimeout=setTimeout(()=>reject(new Error("تأخر تحميل خدمة تسجيل الدخول. يمكنك المتابعة كضيف.")),10000);
+    script.onload=()=>{clearTimeout(loadTimeout);window.supabase?.createClient?resolve():reject(new Error("تعذر تحميل مكتبة تسجيل الدخول."));};
+    script.onerror=()=>{clearTimeout(loadTimeout);reject(new Error("تعذر تحميل مكتبة تسجيل الدخول."));};
     document.head.appendChild(script);
    });
   }
@@ -1358,6 +1359,9 @@ function setupSocialAuthUI(){
  });
 }
 async function bootWaselAccount(){
+ // Keep the authentication/guest gate visible while Supabase Auth loads. Otherwise
+ // the chat shell is visible but its controls remain disabled until start() runs.
+ document.body.classList.add("auth-required");
  try{
   setupSocialAuthUI();
   const client=await loadSocialAuthClient();
