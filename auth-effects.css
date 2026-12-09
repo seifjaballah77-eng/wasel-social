@@ -2,8 +2,8 @@
 .auth-gate{background:radial-gradient(circle at 12% 18%,rgba(0,245,212,.12),transparent 30%),radial-gradient(circle at 88% 82%,rgba(192,132,252,.16),transparent 34%),radial-gradient(circle at 50% 45%,rgba(251,191,36,.055),transparent 58%),#050a15!important}
 .auth-gate::before{opacity:.12!important}
 .wasel-auth-grid-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;display:block}
-.auth-card{z-index:2;width:min(100%,440px);border-color:rgba(0,245,212,.24)!important;background:linear-gradient(150deg,rgba(15,27,45,.97),rgba(7,14,27,.985)) padding-box!important;box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 48px rgba(0,245,212,.075)!important;backdrop-filter:blur(18px)}
-.auth-card::before{background:conic-gradient(from var(--auth-angle,0deg),#00f5d4,#c084fc,#fbbf24,#00f5d4)!important;opacity:.88}
+.auth-card{z-index:2;width:min(100%,440px);border-color:rgba(0,245,212,.24)!important;background:linear-gradient(150deg,rgba(15,27,45,.97),rgba(7,14,27,.985)) padding-box!important;box-shadow:0 16px 44px rgba(0,0,0,.42),0 0 20px rgba(0,245,212,.045)!important;backdrop-filter:blur(8px)}
+.auth-card::before{background:linear-gradient(112deg,#00f5d4,#c084fc,#fbbf24)!important;opacity:.72}
 .auth-kicker{color:#67f5df!important}
 .auth-card h1{color:#f7fbff!important}
 .auth-intro{color:#c0ccdc!important;font-size:13.5px!important}
@@ -18,7 +18,7 @@
 .auth-status{color:#a9f3d2!important;font-size:12px!important}
 .auth-footnote{color:#aab8ca!important;font-size:10.5px!important;line-height:1.9!important}
 .auth-separator{color:#a9b7c9!important}
-.auth-card.is-pointer-near{box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 52px rgba(0,245,212,.11)!important}
+.auth-card.is-pointer-near{box-shadow:0 16px 44px rgba(0,0,0,.42),0 0 22px rgba(0,245,212,.06)!important}
 .wasel-user-reveal{position:fixed;inset:0;z-index:210000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(0,245,212,.13),transparent 45%),rgba(2,7,15,.94);opacity:0;transition:opacity .35s ease;overflow:hidden}
 .wasel-user-reveal.is-visible{opacity:1}
 .wasel-reveal-card{position:relative;width:min(440px,92vw);padding:30px 24px;text-align:center;border:1px solid rgba(0,245,212,.35);border-radius:26px;background:linear-gradient(145deg,#10243a,#081321);box-shadow:0 25px 90px #000b,0 0 55px #00f5d422;transform:translateY(18px) scale(.96);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
