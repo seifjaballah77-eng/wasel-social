@@ -3326,3 +3326,15 @@ body.social-view{background:radial-gradient(ellipse at 50% -20%,rgba(215,182,107
     font-size: 9px !important;
   }
 }
+
+
+/* Compact Seif identity and quiet footer signature */
+.brand{font-size:15px;letter-spacing:.02em;gap:8px}
+.brandmark{width:31px;height:31px;font-size:15px}
+.brand>span:last-child{display:flex;flex-direction:column;gap:1px;line-height:1}
+.brand>span:last-child small{font-size:8px;letter-spacing:.16em;opacity:.68}
+.seif-footer{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 12px 12px!important}
+.seif-footer>span{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.seif-footer>small:not(.emoji-credit){font-size:9px;letter-spacing:.08em;color:var(--muted);opacity:.72}
+.seif-footer .emoji-credit{margin-top:4px}
+@media(max-width:620px){.brand{font-size:14px}.brandmark{width:29px;height:29px}.seif-footer{padding:7px 10px 10px!important}}
