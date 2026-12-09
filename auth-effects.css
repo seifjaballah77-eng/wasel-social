@@ -68,3 +68,30 @@
 @media(prefers-reduced-motion:reduce){
  .auth-gate::before,.auth-card::before{animation:none!important}
 }
+
+
+/* Login performance: disable the two opening shutters and decorative fog. */
+body.auth-required::before,
+body.auth-required::after{
+ animation:none!important;
+ transform:translateY(-105%)!important;
+ visibility:hidden!important;
+}
+body.auth-required{
+ animation:none!important;
+}
+.wasel-smoke-puff{display:none!important;animation:none!important;filter:none!important}
+.wasel-auth-grid-canvas{display:none!important}
+.auth-card,
+.auth-card.is-switching{
+ transition:none!important;
+ transform:none!important;
+ filter:none!important;
+}
+.auth-form label{transition:none!important}
+.wasel-user-reveal,
+.wasel-reveal-card,
+.wasel-reveal-chip{
+ animation:none!important;
+ transition:none!important;
+}
