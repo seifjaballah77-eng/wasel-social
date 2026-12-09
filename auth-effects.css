@@ -45,3 +45,26 @@
 .auth-legacy-access[hidden]{display:none!important}
 
 .main-menu-toggle,.app-drawer,.drawer-backdrop{display:none!important}
+
+
+/* Low-power login background: keep the palette, remove full-screen motion layers. */
+.auth-gate::before{
+ animation:none!important;
+ background:none!important;
+ opacity:0!important;
+}
+.auth-card::before{
+ animation:none!important;
+ background:linear-gradient(112deg,#00f5d4,#c084fc,#fbbf24)!important;
+}
+.auth-gate{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(0,245,212,.085),transparent 32%),
+  radial-gradient(ellipse at 88% 82%,rgba(192,132,252,.10),transparent 34%),
+  radial-gradient(ellipse at 52% 48%,rgba(251,191,36,.035),transparent 55%),
+  #050a15!important;
+}
+.auth-card{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+@media(prefers-reduced-motion:reduce){
+ .auth-gate::before,.auth-card::before{animation:none!important}
+}
