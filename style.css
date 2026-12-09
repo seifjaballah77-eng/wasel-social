@@ -3359,3 +3359,19 @@ body.social-view{background:radial-gradient(ellipse at 50% -20%,rgba(215,182,107
   body.mobile-chat-open #themeModeToggle{font-size:9px!important;padding:5px 7px!important;min-height:32px!important}
   body.mobile-chat-open #seifAdminButton{font-size:9px!important;padding:5px 7px!important;min-height:32px!important}
 }
+
+
+/* Seif Messages mobile navigation: compact glass dock, hidden only inside a chat. */
+@media(max-width:850px){
+ .social-bottom-nav.seif-message-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:8px;min-height:68px;height:auto;padding:7px 14px calc(7px + env(safe-area-inset-bottom));background:rgba(8,14,24,.94);border-top:1px solid rgba(215,182,107,.2);box-shadow:0 -8px 26px rgba(0,0,0,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ .seif-message-nav .navitem{min-width:0;min-height:48px;gap:3px;border:1px solid transparent;border-radius:14px;color:#a9a397;background:transparent}
+ .seif-message-nav .navitem>span{width:28px;height:28px;display:grid;place-items:center;font-size:21px;line-height:1}
+ .seif-message-nav .navitem small{font-size:10px;font-weight:700;white-space:nowrap}
+ .seif-message-nav .navitem.active{color:#f0d59b;background:rgba(215,182,107,.09);border-color:rgba(215,182,107,.2)}
+ .seif-message-nav .nav-create{width:54px;min-height:54px;justify-self:center;align-self:start;margin-top:-18px;border:1px solid rgba(240,213,155,.55);border-radius:18px;background:linear-gradient(145deg,#e7c77e,#b58b43);color:#211a0d;box-shadow:0 7px 20px rgba(0,0,0,.28)}
+ .seif-message-nav .nav-create>span{font-size:28px}
+ body.mobile-chat-open .social-bottom-nav.seif-message-nav{display:none!important}
+ body.keyboard-open .social-bottom-nav.seif-message-nav{display:none!important}
+ body.auth-required .social-bottom-nav.seif-message-nav{display:none!important}
+}
+@media(min-width:851px){.social-bottom-nav.seif-message-nav{display:none!important}}
