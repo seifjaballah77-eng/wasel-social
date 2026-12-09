@@ -503,13 +503,13 @@ async function savePresence(){
 }
 async function loadPeople(){
  people=await api("wasel_chat_people?select=user_id,user_number,display_name,last_seen,room_id,avatar_data,is_typing,typing_to,presence_mode,is_verified,badge_type,is_hidden&room_id=eq."+ROOM+"&order=last_seen.desc&limit=300");if(!window.seifIsOwner){const hiddenForMe=new Set(window.seifHiddenFromViewer||[]);people=people.filter(p=>(!p.is_hidden||p.user_id===myId)&&(!hiddenForMe.has(p.user_id)||p.user_id===myId));}if(selectedId&&selectedId!==myId&&!window.seifIsOwner&&!people.some(p=>p.user_id===selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();}if(myId===DOTS_ACCOUNT_ID||myId===ROUA_ID)people=people.filter(p=>!((myId===DOTS_ACCOUNT_ID&&p.user_id===ROUA_ID)||(myId===ROUA_ID&&p.user_id===DOTS_ACCOUNT_ID)));myUserNumber=String(people.find(p=>p.user_id===myId)?.user_number||"");
- try{const recent=await api("wasel_chat_messages?select=id,sender_id,recipient_id,body,image_data,created_at,read_at,delivered_at,deleted_at,room_id&room_id=eq."+ROOM+"&order=created_at.desc&limit=1000");lastMessagesByUser={};for(const m of recent){const other=m.sender_id===myId?m.recipient_id:m.sender_id;if(!other||other===myId||lastMessagesByUser[other])continue;lastMessagesByUser[other]=m;}}catch(e){console.warn("Last-message previews unavailable",e);lastMessagesByUser={};}
+ try{const recent=await api("wasel_chat_messages?select=id,sender_id,recipient_id,body,created_at,read_at,delivered_at,deleted_at,room_id&room_id=eq."+ROOM+"&order=created_at.desc&limit=180");lastMessagesByUser={};for(const m of recent){const other=m.sender_id===myId?m.recipient_id:m.sender_id;if(!other||other===myId||lastMessagesByUser[other])continue;lastMessagesByUser[other]=m;}}catch(e){console.warn("Last-message previews unavailable",e);lastMessagesByUser={};}
  // Render the people list before loading optional unread counters. A message-query
  // failure must never make the entire people directory disappear.
  unreadCounts={};
  renderPeople();updateChatSubtitle();
  try{
-  const unread=await api("wasel_chat_messages?select=id,sender_id&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null&deleted_at=is.null&room_id=eq."+ROOM+"&limit=1000");
+  const unread=await api("wasel_chat_messages?select=id,sender_id&recipient_id=eq."+encodeURIComponent(myId)+"&read_at=is.null&deleted_at=is.null&room_id=eq."+ROOM+"&limit=250");
   unreadCounts={};for(const m of unread)unreadCounts[m.sender_id]=(unreadCounts[m.sender_id]||0)+1;
   renderPeople();
  }catch(error){console.warn("Unread counters unavailable; keeping people list visible",error);}
@@ -636,10 +636,11 @@ async function markChatAsRead(chatId){
 async function loadMessages(forceBottom=false){
  const targetId=selectedId;if(!targetId)return;if(!canContact(targetId)){selectedId=null;messageLoadVersion++;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();return;}
  const requestVersion=++messageLoadVersion;
- const rows=await api("wasel_chat_messages?select=id,room_id,sender_id,sender_name,recipient_id,body,image_data,audio_data,view_once,viewed_at,created_at,read_at,delivered_at,reply_to,reactions,pinned_at,deleted_at&room_id=eq."+ROOM+"&order=created_at.asc&limit=500");
+ const rows=await api("wasel_chat_messages?select=id,room_id,sender_id,sender_name,recipient_id,body,image_data,audio_data,view_once,viewed_at,created_at,read_at,delivered_at,reply_to,reactions,pinned_at,deleted_at&room_id=eq."+ROOM+"&or=(and(sender_id.eq."+encodeURIComponent(myId)+",recipient_id.eq."+encodeURIComponent(targetId)+"),and(sender_id.eq."+encodeURIComponent(targetId)+",recipient_id.eq."+encodeURIComponent(myId)+"))&order=created_at.desc&limit=200");
  if(requestVersion!==messageLoadVersion||targetId!==selectedId)return;
+ rows.reverse();
  const oldIncoming=new Set(messages.filter(m=>m.sender_id===targetId).map(m=>String(m.id)));
- messages=rows.filter(m=>!(m.body||"").startsWith(CALL_OFFER_PREFIX)&&((m.sender_id===myId&&m.recipient_id===targetId)||(m.sender_id===targetId&&m.recipient_id===myId)));
+ messages=rows.filter(m=>!(m.body||"").startsWith(CALL_OFFER_PREFIX));
  const incoming=messages.filter(m=>m.sender_id===targetId&&m.recipient_id===myId&&!m.deleted_at);
  for(const m of incoming){if(!oldIncoming.has(String(m.id))&&lastIncomingId!==0&&!notifiedIds.has(String(m.id))){notifyIncoming(m);notifiedIds.add(String(m.id));}lastIncomingId=Math.max(lastIncomingId,Number(m.id)||0);}
  if(document.visibilityState==="visible"&&localStorage.getItem(GHOST_KEY)!=="on"){
@@ -958,17 +959,27 @@ function runAppNavigation(action){
  setDrawerOpen(false);
  $("sidebarMenu").hidden=true;
  document.querySelectorAll("[data-nav-action]").forEach(el=>el.classList.toggle("is-active",el.dataset.navAction===action));
- document.querySelectorAll(".navitem").forEach(el=>el.classList.toggle("active",el.dataset.view==="people"&&action==="chats"));
+ document.querySelectorAll(".navitem").forEach(el=>el.classList.toggle("active",el.dataset.navAction===action));
  switch(action){
   case "chats":
+   if(document.body.classList.contains("mobile-chat-open"))mobileBack(true);
    setSocialView("messages");
-   document.body.classList.remove("mobile-chat-open","chat-open");
+   if($("favoritesToggle")?.getAttribute("aria-pressed")==="true")$("favoritesToggle").click();
    $("people")?.scrollTo({top:0,behavior:"smooth"});
-   $("peopleSearch")?.focus({preventScroll:true});
+   $("peopleSearch")?.blur();
+   break;
+  case "new-chat":
+   if(document.body.classList.contains("mobile-chat-open"))mobileBack(true);
+   setSocialView("messages");
+   openNewChatPicker();
    break;
   case "calls":openCallsHistory();break;
   case "settings":setSocialView("settings");break;
-  case "favorites":$("favoritesToggle")?.click();break;
+  case "favorites":
+   if(document.body.classList.contains("mobile-chat-open"))mobileBack(true);
+   setSocialView("messages");
+   $("favoritesToggle")?.click();
+   break;
   case "status":$("statusShortcut")?.click();break;
   case "export":
    if($("exportChatBackup"))$("exportChatBackup").click();
@@ -1221,7 +1232,7 @@ function closeSocialComposer(){$("socialComposer").hidden=true;$("socialComposer
 function createSocialPost(e){e.preventDefault();const body=$("socialPostText").value.trim();if(!body&&!socialPendingImage){status("أضف نصاً أو صورة للمنشور.",true);return;}const posts=socialRead(WASEL_SOCIAL_POSTS_KEY);posts.push({id:crypto.randomUUID(),authorId:myId,author:currentName()||"مستخدم",avatar:currentPhoto(),body,image:socialPendingImage,createdAt:Date.now(),likes:0,comments:0,shares:0});if(!socialWrite(WASEL_SOCIAL_POSTS_KEY,posts))return;closeSocialComposer();renderSocialFeed();renderSocialProfile();setSocialView("home");status("تم حفظ المنشور محلياً على هذا الجهاز. المزامنة العامة لم تُفعّل بعد.");}
 function renderSocialProfile(){const name=currentName()||"coder Matrix";$("socialProfileName").textContent=name;$("menuAccountName").textContent=name;socialAvatarNode($("socialProfileAvatar"),name);socialAvatarNode($("menuAvatar"),name);socialAvatarNode($("bottomProfileAvatar"),name);socialAvatarNode($("storyAvatar"),name);const posts=socialRead(WASEL_SOCIAL_POSTS_KEY).filter(p=>p.authorId===myId);$("socialLikes").textContent=posts.reduce((n,p)=>n+Number(p.likes||0),0);$("socialFollowers").textContent="0";$("socialFollowing").textContent="0";const root=$("socialProfileContent");root.replaceChildren();if(socialProfileTab==="about"){const p=document.createElement("p");p.className="social-about-text";p.textContent=localStorage.getItem(BIO_KEY)||"أضف نبذة قصيرة من تعديل الملف الشخصي.";root.append(p);return;}const shown=socialProfileTab==="reels"?socialReelsCache.filter(r=>r.author_id===myId):posts.filter(p=>socialProfileTab==="photos"?!!p.image:true);if(socialProfileTab==="reels"&&!socialReelsLoaded)loadSocialReels();if(!shown.length){const empty=document.createElement("div");empty.className="social-empty";const title=document.createElement("strong");title.textContent=socialProfileTab==="reels"?"No reels yet":"No posts yet";const note=document.createElement("span");note.textContent="ابدأ بمشاركة أول محتوى لك.";empty.append(title,note);root.append(empty);return;}const grid=document.createElement("div");grid.className="social-profile-grid";shown.forEach(p=>{const tile=document.createElement("div");tile.className="social-profile-tile";if(socialProfileTab==="reels"){const video=document.createElement("video");video.src=socialReelUrl(p.video_path);video.muted=true;video.playsInline=true;video.preload="metadata";tile.append(video);}else if(p.image){const img=document.createElement("img");img.src=p.image;img.alt="";tile.append(img);}else{const span=document.createElement("span");span.textContent=p.body;tile.append(span);}grid.append(tile);});root.append(grid);}
 function renderSocialTools(){const root=$("socialToolGrid");if(!root||root.dataset.ready)return;root.dataset.ready="1";socialTools.forEach(([glyph,label])=>{const card=document.createElement("button");card.type="button";card.className="social-tool-card";const icon=document.createElement("span");icon.className="social-tool-icon";icon.textContent=glyph;const title=document.createElement("strong");title.textContent=label;card.append(icon,title);card.addEventListener("click",async()=>{if(["Saved","Liked"].includes(label)){setSocialView("profile");socialProfileTab="posts";renderSocialProfile();}else if(label==="Friends")setSocialView("messages");else if(label==="App color")openProfile();else if(label==="Developer center"&&isSeifOwnerView())$("seifAdminButton")?.click();else status(label+" — ستتم إضافة الأداة لاحقاً.");});card.addEventListener("contextmenu",e=>{e.preventDefault();});root.append(card);});}
-function setSocialView(view){if($("appDrawer")?.classList.contains("is-open"))setDrawerOpen(false);if(view==="notifications"){status("لا توجد إشعارات اجتماعية جديدة.");view="home";}socialView=view;document.querySelectorAll("[data-social-view]").forEach(el=>el.classList.toggle("is-active",el.dataset.socialView===view));if(view==="settings"){const owner=window.seifIsOwner===true;$("settingsOwnerTab").hidden=!owner;$("settingsOwnerPanel").hidden=!owner;activateSettingsTab("profile");}if(view==="messages"){document.body.classList.remove("social-view");$("socialApp").hidden=true;document.querySelector(".app").hidden=false;document.querySelector(".mobile-nav").hidden=true;document.body.classList.remove("mobile-chat-open");return;}document.body.classList.add("social-view");$("socialApp").hidden=false;document.querySelector(".app").hidden=true;document.querySelector(".mobile-nav").hidden=false;document.querySelectorAll("[data-social-page]").forEach(p=>p.hidden=p.dataset.socialPage!==view);document.querySelectorAll(".navitem").forEach(el=>el.classList.toggle("active",el.dataset.socialView===view));if(view==="home")renderSocialFeed();if(view==="reels")loadSocialReels();if(view==="profile")renderSocialProfile();if(view==="menu")renderSocialTools();window.scrollTo({top:0,behavior:"instant"});}
+function setSocialView(view){if($("appDrawer")?.classList.contains("is-open"))setDrawerOpen(false);if(view==="notifications"){status("لا توجد إشعارات اجتماعية جديدة.");view="home";}socialView=view;document.querySelectorAll("[data-social-view]").forEach(el=>el.classList.toggle("is-active",el.dataset.socialView===view));if(view==="settings"){const owner=window.seifIsOwner===true;$("settingsOwnerTab").hidden=!owner;$("settingsOwnerPanel").hidden=!owner;activateSettingsTab("profile");}if(view==="messages"){document.body.classList.remove("social-view");$("socialApp").hidden=true;document.querySelector(".app").hidden=false;document.querySelector(".mobile-nav").hidden=false;document.body.classList.remove("mobile-chat-open");return;}document.body.classList.add("social-view");$("socialApp").hidden=false;document.querySelector(".app").hidden=true;document.querySelector(".mobile-nav").hidden=false;document.querySelectorAll("[data-social-page]").forEach(p=>p.hidden=p.dataset.socialPage!==view);document.querySelectorAll(".navitem").forEach(el=>el.classList.toggle("active",el.dataset.socialView===view));if(view==="home")renderSocialFeed();if(view==="reels")loadSocialReels();if(view==="profile")renderSocialProfile();if(view==="menu")renderSocialTools();window.scrollTo({top:0,behavior:"instant"});}
 function activateSettingsTab(name){document.querySelectorAll("[data-settings-tab]").forEach(tab=>tab.classList.toggle("is-active",tab.dataset.settingsTab===name));document.querySelectorAll("[data-settings-panel]").forEach(panel=>{const active=panel.dataset.settingsPanel===name;panel.hidden=!active;panel.classList.toggle("is-active",active);});}
 function setupWaselSocial(){
  document.querySelectorAll("[data-social-view]").forEach(el=>el.addEventListener("click",async()=>setSocialView(el.dataset.socialView)));document.querySelectorAll("[data-social-action]").forEach(el=>el.addEventListener("click",async()=>{const action=el.dataset.socialAction;if(action==="create")openSocialComposer();else if(action==="search"){setSocialView("home");$("socialSearch").focus();}else if(action==="notifications")setSocialView("notifications");}));$("socialSearch").addEventListener("input",async()=>{if(socialView==="home")renderSocialFeed();});
@@ -1479,7 +1490,7 @@ async function start(){
   status("تعذر تحميل الأشخاص: "+(error.message||"تحقق من الاتصال."),true);
  }
  if(name)refresh();
- setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}else if(Date.now()-lastBackgroundSync>=30000){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}},5000);
+ setInterval(()=>{if(document.visibilityState==="visible"){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}else if(Date.now()-lastBackgroundSync>=60000){lastBackgroundSync=Date.now();if(currentName())refresh();else loadPeople().catch(error=>console.warn("People refresh failed",error));}},12000);
 }
 
 const notificationsButton=$("notificationsButton");if(notificationsButton&&!notificationsButton.dataset.ready){notificationsButton.dataset.ready="1";notificationsButton.addEventListener("click",async()=>{if(("Notification"in window)&&Notification.permission==="granted"&&localStorage.getItem(NOTIFY_KEY)==="on"){localStorage.setItem(NOTIFY_KEY,"off");syncNotificationButton();status("تم إيقاف إشعارات الرسائل على هذا الجهاز.");return;}await enableNotifications();});syncNotificationButton();}
