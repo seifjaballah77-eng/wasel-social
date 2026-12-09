@@ -3251,3 +3251,78 @@ body.social-view{background:radial-gradient(ellipse at 50% -20%,rgba(215,182,107
 @media(prefers-reduced-motion:reduce){.settings-panel,.wasel-toast,.wasel-dialog-card{animation:none!important}.wasel-toast>i{animation:none!important}}
 
 .wasel-prompt-card{max-height:min(86dvh,680px);overflow:auto}.wasel-prompt-card p{white-space:pre-line}.wasel-prompt-input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:17px;padding:12px 14px;border:1px solid rgba(215,182,107,.24);border-radius:12px;outline:none;background:rgba(0,0,0,.24);color:#f7f4ed;font:inherit;font-size:13px;direction:auto;transition:border-color .18s,box-shadow .18s}.wasel-prompt-input:focus{border-color:rgba(215,182,107,.72);box-shadow:0 0 0 3px rgba(215,182,107,.09),0 0 18px rgba(215,182,107,.07)}.wasel-prompt-error{margin-top:7px;color:#e88e80;font-size:11px}
+
+
+/* Mobile conversation controls + reliable touch scrolling */
+@media (max-width: 620px) {
+  body.mobile-chat-open .topbar {
+    display: flex !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 120 !important;
+    min-height: 62px;
+  }
+  body.mobile-chat-open .topbar .topright {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    overflow: visible !important;
+  }
+  body.mobile-chat-open .topbar .topright > .mode-toggle,
+  body.mobile-chat-open .topbar .topright > #seifAdminButton {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex: 0 0 auto !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px !important;
+    max-width: max-content;
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+  }
+  body.mobile-chat-open .topbar .topright > #seifAdminButton {
+    gap: 4px;
+    white-space: nowrap;
+  }
+  body.mobile-chat-open .topbar .topright > .mode-toggle .mode-switch-track {
+    width: 42px;
+    height: 25px;
+    flex-basis: 42px;
+  }
+  body.mobile-chat-open .topbar .topright > .mode-toggle .mode-switch-label {
+    font-size: 9px;
+  }
+  body.keyboard-open .topbar {
+    display: flex !important;
+  }
+  body.mobile-chat-open .chatlog {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    scroll-behavior: auto;
+  }
+  body.mobile-chat-open .chat {
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+}
+@media (max-width: 380px) {
+  body.mobile-chat-open .topbar .topright > .mode-toggle .mode-switch-label {
+    display: none !important;
+  }
+  body.mobile-chat-open .topbar .topright > #seifAdminButton {
+    padding-inline: 6px !important;
+    font-size: 9px !important;
+  }
+}
