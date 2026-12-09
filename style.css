@@ -3338,3 +3338,24 @@ body.social-view{background:radial-gradient(ellipse at 50% -20%,rgba(215,182,107
 .seif-footer>small:not(.emoji-credit){font-size:9px;letter-spacing:.08em;color:var(--muted);opacity:.72}
 .seif-footer .emoji-credit{margin-top:4px}
 @media(max-width:620px){.brand{font-size:14px}.brandmark{width:29px;height:29px}.seif-footer{padding:7px 10px 10px!important}}
+
+
+/* Keep owner and theme controls available while a conversation is open */
+#themeModeToggle:not([hidden]),
+#seifAdminButton {
+  display:inline-flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto !important;
+}
+@media(max-width:620px){
+  body.mobile-chat-open .topbar{display:flex!important;visibility:visible!important}
+  body.mobile-chat-open .topbar .topright{display:flex!important;visibility:visible!important;overflow:visible!important;flex-wrap:nowrap!important;gap:5px!important}
+  body.mobile-chat-open #themeModeToggle:not([hidden]),
+  body.mobile-chat-open #seifAdminButton{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;max-width:none!important;white-space:nowrap!important}
+  body.mobile-chat-open #themeModeToggle{font-size:9px!important;padding:5px 7px!important;min-height:32px!important}
+  body.mobile-chat-open #seifAdminButton{font-size:9px!important;padding:5px 7px!important;min-height:32px!important}
+}
