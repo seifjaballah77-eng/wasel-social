@@ -1,4 +1,4 @@
-const CACHE_NAME = "seif-messages-shell-v47";
+const CACHE_NAME = "seif-messages-shell-v48";
 const SHELL = ["./", "./index.html", "./style.css", "./social-refresh.css", "./wasel-identity.css", "./auth-effects.css", "./auth-effects.js", "./i18n.js", "./app.js", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
