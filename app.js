@@ -9,7 +9,7 @@ const PHOTO_KEY = "wasel-chat-photo-v1", SOUND_KEY = "wasel-chat-sound-v1", NOTI
 const API = SUPABASE_URL + "/rest/v1/";
 let myId = localStorage.getItem(ID_KEY) || crypto.randomUUID();
 localStorage.setItem(ID_KEY,myId);
-let lastMessagesByUser={},people=[],myUserNumber="",selectedId=localStorage.getItem(SELECTED_KEY)||null,messages=[],unreadCounts={},lastSignature="",polling=false,replyTo=null,typingTimer=null,lastIncomingId=0,notifiedIds=new Set(),messageSearchTerm="",messageSearchMatches=[],messageSearchIndex=0;
+let lastMessagesByUser={},people=[],myUserNumber="",selectedId=localStorage.getItem(SELECTED_KEY)||null,messages=[],unreadCounts={},lastSignature="",messageLoadVersion=0,polling=false,replyTo=null,typingTimer=null,lastIncomingId=0,notifiedIds=new Set(),messageSearchTerm="",messageSearchMatches=[],messageSearchIndex=0;
 const animatedMessageIds=new Set();
 const headers={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};
 const MODERATION_URL = SUPABASE_URL + "/functions/v1/wasel-moderation";
@@ -606,11 +606,11 @@ function updateChatSubtitle(){
 }
 async function selectPerson(id){
  if(!canContact(id)){contactRestrictionNotice();return;}
- if(id!==myId&&!await unlockChatIfNeeded(id))return;selectedId=id;localStorage.setItem(SELECTED_KEY,id);if(window.matchMedia("(max-width: 620px)").matches&&!document.body.classList.contains("mobile-chat-open")){history.pushState({seifChatView:true},"",location.href);mobileChatHistoryActive=true;}document.body.classList.add("mobile-chat-open","chat-open");const chatPanel=document.querySelector(".chat");if(chatPanel){chatPanel.classList.remove("is-entering");requestAnimationFrame(()=>{chatPanel.classList.add("is-entering");chatPanel.addEventListener("animationend",async()=>chatPanel.classList.remove("is-entering"),{once:true});});}document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="people"));
+ if(id!==myId&&!await unlockChatIfNeeded(id))return;selectedId=id;messageLoadVersion++;messages=[];lastSignature="";localStorage.setItem(SELECTED_KEY,id);if(window.matchMedia("(max-width: 620px)").matches&&!document.body.classList.contains("mobile-chat-open")){history.pushState({seifChatView:true},"",location.href);mobileChatHistoryActive=true;}document.body.classList.add("mobile-chat-open","chat-open");const chatPanel=document.querySelector(".chat");if(chatPanel){chatPanel.classList.remove("is-entering");requestAnimationFrame(()=>{chatPanel.classList.add("is-entering");chatPanel.addEventListener("animationend",async()=>chatPanel.classList.remove("is-entering"),{once:true});});}document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="people"));
  const p=people.find(x=>x.user_id===id);$("chatTitle").textContent=p?(id===myId?"ملاحظاتي":p.display_name):"المحادثة";if(p)applyUserNameColor($("chatTitle"),p);else $("chatTitle")?.classList.remove("user-name-color");updateChatSubtitle();
  applyChatBackground();const muteMap=JSON.parse(localStorage.getItem(MUTE_KEY)||"{}");$("muteChat").textContent=muteMap[id]?uiIcon("bellOff")+" إلغاء كتم المحادثة":uiIcon("bell")+" كتم المحادثة";$("chatAvatar").classList.toggle("seif-owner-avatar",id===SEIF_ARABIC_ID);$("chatAvatar").replaceChildren();if(p?.avatar_data){const img=document.createElement("img");img.src=p.avatar_data;img.alt="";$("chatAvatar").appendChild(img);}else setAvatarFallback($("chatAvatar"),p?.display_name);
  $("messageText").disabled=!p||id===myId;$("sendMessage").disabled=!p||id===myId;$("chatImage").disabled=!p||id===myId;$("cameraImage").disabled=!p||id===myId;$("chatDocument").disabled=!p||id===myId;$("chatAudio").disabled=!p||id===myId;
- status(id===myId?"هذه مساحتك الشخصية. اختر صديقك لإرسال رسالة.":"المحادثة مع "+(p?.display_name||"صديقك"));renderPeople();lastSignature="";await loadMessages();
+ status(id===myId?"هذه مساحتك الشخصية. اختر صديقك لإرسال رسالة.":"المحادثة مع "+(p?.display_name||"صديقك"));renderPeople();renderMessages();await loadMessages();
 }
 function clearReply(){replyTo=null;$("replyPreview").hidden=true;$("replyPreviewText").textContent="";}
 function setReply(m){replyTo=m.id;$("replyPreview").hidden=false;$("replyPreviewText").textContent="رد على: "+(m.body||"صورة");$("messageText").focus();}
@@ -634,16 +634,19 @@ async function markChatAsRead(chatId){
 }
 
 async function loadMessages(forceBottom=false){
- if(!selectedId)return;if(!canContact(selectedId)){selectedId=null;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();return;}
+ const targetId=selectedId;if(!targetId)return;if(!canContact(targetId)){selectedId=null;messageLoadVersion++;localStorage.removeItem(SELECTED_KEY);messages=[];lastSignature="";renderMessages();return;}
+ const requestVersion=++messageLoadVersion;
  const rows=await api("wasel_chat_messages?select=id,room_id,sender_id,sender_name,recipient_id,body,image_data,audio_data,view_once,viewed_at,created_at,read_at,delivered_at,reply_to,reactions,pinned_at,deleted_at&room_id=eq."+ROOM+"&order=created_at.asc&limit=500");
- const oldIncoming=new Set(messages.filter(m=>m.sender_id===selectedId).map(m=>String(m.id)));
- messages=rows.filter(m=>!(m.body||"").startsWith(CALL_OFFER_PREFIX)&&((m.sender_id===myId&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===myId)));
- const incoming=messages.filter(m=>m.sender_id===selectedId&&m.recipient_id===myId&&!m.deleted_at);
+ if(requestVersion!==messageLoadVersion||targetId!==selectedId)return;
+ const oldIncoming=new Set(messages.filter(m=>m.sender_id===targetId).map(m=>String(m.id)));
+ messages=rows.filter(m=>!(m.body||"").startsWith(CALL_OFFER_PREFIX)&&((m.sender_id===myId&&m.recipient_id===targetId)||(m.sender_id===targetId&&m.recipient_id===myId)));
+ const incoming=messages.filter(m=>m.sender_id===targetId&&m.recipient_id===myId&&!m.deleted_at);
  for(const m of incoming){if(!oldIncoming.has(String(m.id))&&lastIncomingId!==0&&!notifiedIds.has(String(m.id))){notifyIncoming(m);notifiedIds.add(String(m.id));}lastIncomingId=Math.max(lastIncomingId,Number(m.id)||0);}
  if(document.visibilityState==="visible"&&localStorage.getItem(GHOST_KEY)!=="on"){
   const undelivered=incoming.filter(m=>!m.delivered_at);if(undelivered.length){const now=new Date().toISOString();try{await api("wasel_chat_messages?id=in.("+undelivered.map(m=>m.id).join(",")+")&recipient_id=eq."+encodeURIComponent(myId)+"&delivered_at=is.null",{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({delivered_at:now})});messages=messages.map(m=>undelivered.some(x=>x.id===m.id)?{...m,delivered_at:now}:m);}catch(e){console.warn("Delivery status unavailable",e);}}
-  if(incoming.some(m=>!m.read_at)||unreadCounts[selectedId]){try{await markChatAsRead(selectedId);}catch(e){console.warn("Read receipts unavailable; unread count was kept",e);}}
+  if(incoming.some(m=>!m.read_at)||unreadCounts[targetId]){try{await markChatAsRead(targetId);}catch(e){console.warn("Read receipts unavailable; unread count was kept",e);}}
  }
+ if(requestVersion!==messageLoadVersion||targetId!==selectedId)return;
  const sig=messages.map(m=>[m.id,m.read_at,m.delivered_at,m.deleted_at,m.pinned_at,JSON.stringify(m.reactions||{})].join(":")).join("|");if(sig!==lastSignature){lastSignature=sig;renderMessages(forceBottom);}
 }
 function appendFormattedText(root,text){
