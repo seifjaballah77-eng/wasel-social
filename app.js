@@ -1395,7 +1395,7 @@ function setupSocialAuthUI(){
   catch(error){$("authStatus").textContent=error.message||"تعذر بدء تسجيل الدخول عبر Facebook. تحقق من إعداد المزود في Supabase."; $("authStatus").classList.add("is-error");button.disabled=false;}
  });
 }
-async function bootWaselAccount(){
+async async function bootWaselAccount(){
  // Keep the authentication/guest gate visible while Supabase Auth loads. Otherwise
  // the chat shell is visible but its controls remain disabled until start() runs.
  document.body.classList.add("auth-required");
